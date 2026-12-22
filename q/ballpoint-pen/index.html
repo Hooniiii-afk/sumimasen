@@ -17,28 +17,32 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../../style.css">
 </head>
 <body data-week="2026-11-29" data-rate="{&#34;date&#34;:&#34;2026-12-22&#34;,&#34;krw&#34;:8.2808,&#34;usd&#34;:0.0061849}">
-<main>
-  <p class="crumb"><a href="../../">스미마셍</a></p>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../../"><img src="../../icon.svg" alt="" width="32" height="32"><span>스미<em>마셍</em></span></a>
   <nav class="tabs" aria-label="종류">
     <a href="../../q/sunscreen/">화장품</a>
     <a href="../../q/gift-sweets/">선물</a>
     <a href="../../q/gummy/">간식</a>
     <a href="../../q/ballpoint-pen/" aria-current="true">필기구</a>
   </nav>
+</div></header>
+<main class="wrap">
   <nav class="needs" aria-label="찾는 것">
     <a href="../../q/ballpoint-pen/" aria-current="true">매일 쓰는 볼펜</a>
     <a href="../../q/mechanical-pencil/">필기감 좋은 샤프</a>
   </nav>
-  <h1 class="title">일본에서 살 매일 쓰는 볼펜</h1>
-  <p class="finding">일본 AI가 추천한 6개 중 4개는 한국 AI 순위에도 있어요. 그건 한국 가격부터 보세요.</p>
-  <p class="src">출처: <a href="https://www.genrank.com/ja-jp/q/pens-everyday-writing-ja" target="_blank" rel="noopener">GenRank.com 일본판</a>, 2026년 11월 29일 주 측정<br>비교: <a href="https://www.genrank.com/ko-kr/c/products-office-pens" target="_blank" rel="noopener">GenRank.com 한국판 펜 및 필기구</a>, 2026년 12월 20일 주 측정</p>
+  <h1>일본에서 살 매일 쓰는 볼펜</h1>
+  <p class="lead">일본 AI가 추천한 6개 중 4개는 한국 AI 순위에도 있어요. 그건 한국 가격부터 보세요.</p>
   <p class="notice" id="notice" role="status" hidden></p>
   <noscript><p class="notice">자바스크립트를 켜면 제품을 담아 가격을 비교하고 직원에게 보여줄 수 있어요.</p><style>.add,.bar{display:none}</style></noscript>
-  <h2 class="part">일본에서만 추천하는 것</h2>
-  <ul class="picks">
+  <div class="cols">
+  <section class="sheet">
+    <h2>일본에서만 추천 <span class="chip ok">한국판에 없음</span></h2>
+    <ul class="picks">
     <li>
       <div>
         <span class="ko">아크로볼</span><span class="ja" lang="ja">アクロボール</span>
@@ -53,9 +57,11 @@
       </div>
       <button class="add" data-ja="ぺんてる カルム 単色ボールペン（0.5mm）" data-ko="펜텔 캄 볼펜 0.5mm" aria-label="펜텔 캄 볼펜 0.5mm 담기" disabled>담기</button>
     </li>
-  </ul>
-  <h2 class="part">한국에서도 살 수 있는지 볼 것</h2>
-  <ul class="picks">
+    </ul>
+  </section>
+  <section class="sheet">
+    <h2>한국에도 있어요 <span class="chip stop">가격부터 보기</span></h2>
+    <ul class="picks">
     <li>
       <div>
         <span class="ko">제트스트림</span><span class="ja" lang="ja">ジェットストリーム</span>
@@ -92,24 +98,30 @@
       </div>
       <button class="add" data-ja="JETSTREAM PRIME（ジェットストリーム プライム）" data-ko="제트스트림 프라임" aria-label="제트스트림 프라임 담기" disabled>담기</button>
     </li>
-  </ul>
+    </ul>
+  </section>
+  </div>
+  <p class="src">출처: <a href="https://www.genrank.com/ja-jp/q/pens-everyday-writing-ja" target="_blank" rel="noopener">GenRank.com 일본판</a>, 2026년 11월 29일 주 측정<br>비교: <a href="https://www.genrank.com/ko-kr/c/products-office-pens" target="_blank" rel="noopener">GenRank.com 한국판 펜 및 필기구</a>, 2026년 12월 20일 주 측정</p>
 </main>
-<footer>
+<footer class="wrap">
   <p>일본어와 한국어로 각각 질문했을 때 AI들이 추천한 제품을 맞춰 봤어요. 한국판은 종류마다 500위까지 보고, 순위에 있다고 해서 꼭 한국 매장에서 파는 것은 아니에요. 데이터 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p>
 </footer>
 <div class="bar"><div><button id="calc" disabled>가격 비교</button><button id="open" disabled>담기 기능을 불러오는 중이에요</button></div></div>
 <dialog id="sum" aria-label="가격 비교">
   <div class="show">
-    <div class="top"><h2>가격 비교</h2><button id="sumclose">닫기</button></div>
-    <p class="src" id="ratenote"></p>
-    <ul id="lines"></ul>
-    <div class="total" id="total" role="status"></div>
-    <p class="src">면세 한도는 <a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=829&#38;mi=2842" target="_blank" rel="noopener">관세청 기준</a>이에요. 술은 700ml 병으로 계산하고, 여기 담지 않은 해외 구매도 한도에 들어가요.</p>
+    <div class="paper-wrap"><div class="paper">
+      <div class="ptitle"><h2>내 영수증</h2><button id="sumclose">닫기</button></div>
+      <p class="src" id="ratenote"></p>
+      <ul id="lines"></ul><hr>
+      <div class="sign"><div id="total" role="status"></div><svg class="stamp" id="mark" viewBox="0 0 100 100" role="img" aria-label="  도장"><g fill="none" stroke="currentColor"><circle cx="50" cy="50" r="46" stroke-width="4"/><circle cx="50" cy="50" r="39" stroke-width="1.5"/></g><g fill="currentColor" text-anchor="middle" font-weight="800"><text x="50" y="42" font-size="17"></text><text x="50" y="70" font-size="27"></text></g></svg></div>
+      <div class="bars" aria-hidden="true"><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i></div>
+      <p class="src">면세 한도는 <a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=829&#38;mi=2842" target="_blank" rel="noopener">관세청 기준</a>이에요. 술은 700ml 병으로 계산하고, 여기 담지 않은 해외 구매도 한도에 들어가요.</p>
+    </div></div>
   </div>
 </dialog>
 <dialog id="dlg" aria-label="직원에게 보여주는 화면">
   <div class="show">
-    <div class="top"><span id="count"></span><button id="close">닫기</button></div>
+    <div class="top2"><span id="count"></span><button id="close">닫기</button></div>
     <div class="ask">
       <p class="hello" lang="ja">すみません、この商品はありますか？</p>
       <p class="name" lang="ja" id="name"></p>

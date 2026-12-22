@@ -19,6 +19,7 @@ API 키가 브라우저에 드러나지 않도록 데이터를 미리 받아 저
 
 - 환율: [Frankfurter](https://frankfurter.dev) (유럽중앙은행 기준). 화면을 열 때 새로 받고, 못 받으면 저장해 둔 환율을 씁니다.
 - 면세 한도: [관세청](https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=829&mi=2842) (800달러, 술은 따로 2L 이하 400달러 이하)
+- 글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License)
 
 한국판 순위에 있다고 해서 꼭 한국 매장에서 파는 것은 아닙니다. 그래서 화면에서는 근거가 된 순위를 보여주고 가격을 직접 확인하게 합니다.
 

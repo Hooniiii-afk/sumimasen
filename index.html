@@ -17,46 +17,84 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-week="2026-11-29" data-rate="{&#34;date&#34;:&#34;2026-12-22&#34;,&#34;krw&#34;:8.2808,&#34;usd&#34;:0.0061849}">
-<main>
-  <h1 class="hero">일본에서 사려던 그거,<br><mark>한국에도 있어요</mark></h1>
-  <p class="lead">일본 AI가 추천한 60개를 한국 AI 순위와 맞춰 보니 <b>31개가 한국에도</b> 있었어요(같은 브랜드 포함). 살 것만 골라 담고, 매장 직원에게는 일본어로 보여주세요.</p>
-  <p class="notice" id="notice" role="status" hidden></p>
-  <h2 class="part">뭘 사려고 하세요?</h2>
-  <p class="src">노란 칸은 한국 AI 순위에도 있는 것이에요.</p>
-  <ul class="rows">
-    <li><a href="q/whisky/"><span class="what">위스키</span><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="many">6개 중 6개</span></a></li>
-    <li><a href="q/chocolate/"><span class="what">초콜릿</span><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="many">6개 중 5개</span></a></li>
-    <li><a href="q/mechanical-pencil/"><span class="what">필기감 좋은 샤프</span><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="many">6개 중 5개</span></a></li>
-    <li><a href="q/ballpoint-pen/"><span class="what">매일 쓰는 볼펜</span><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="many">6개 중 4개</span></a></li>
-    <li><a href="q/budget-cosmetics/"><span class="what">저렴하고 좋은 브랜드</span><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="many">6개 중 3개</span></a></li>
-    <li><a href="q/pore-mask/"><span class="what">모공 팩</span><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="many">6개 중 2개</span></a></li>
-    <li><a href="q/gummy/"><span class="what">젤리</span><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="many">6개 중 2개</span></a></li>
-    <li><a href="q/rice-cracker/"><span class="what">쌀과자</span><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="many">6개 중 2개</span></a></li>
-    <li><a href="q/sunscreen/"><span class="what">민감한 피부용 선크림</span><span class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span><span class="many">6개 중 1개</span></a></li>
-    <li><a href="q/eyeliner/"><span class="what">안 번지는 아이라이너</span><span class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span><span class="many">6개 중 1개</span></a></li>
-  </ul>
-  <p class="src">한국판 순위가 없어 비교하지 못한 것: <a href="q/gift-sweets/">나눠 줄 과자</a>, <a href="q/sweet-bread/">편의점 빵</a></p>
-  <p class="src">출처: <a href="https://www.genrank.com/ja-jp" target="_blank" rel="noopener">GenRank.com 일본판</a> 2026년 11월 29일 주, <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">한국판</a> 2026년 12월 20일 주 측정</p>
+<header class="top"><div class="wrap">
+  <a class="logo" href="./"><img src="icon.svg" alt="" width="32" height="32"><span>스미<em>마셍</em></span></a>
+  <nav class="tabs" aria-label="종류">
+    <a href="q/sunscreen/">화장품</a>
+    <a href="q/gift-sweets/">선물</a>
+    <a href="q/gummy/">간식</a>
+    <a href="q/ballpoint-pen/">필기구</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>일본에서<br>사려던 그거,<br><em>한국에도 있어요</em></h1>
+      <p class="lead">일본 AI가 추천한 60개를 한국 AI 순위와 맞춰 보니 <b>31개가 한국에도</b> 있었어요(같은 브랜드 포함). 살 것만 골라 담고, 매장 직원에게는 일본어로 보여주세요.</p>
+      <p class="notice" id="notice" role="status" hidden></p>
+      <a class="main" href="#pick">뭘 살지 골라 보기</a>
+    </div>
+    <div class="printer"><div class="slot" aria-hidden="true"><i></i></div><div class="feed"><div class="paper-wrap"><div class="paper">
+      <p class="ptitle">맞춰 본 영수증 <span class="chip ai">실제 순위</span></p><hr>
+      <p class="kv"><span>일본판</span><span>2026년 11월 29일 주</span></p>
+      <p class="kv"><span>한국판</span><span>2026년 12월 20일 주</span></p><hr>
+      <ul class="found">
+        <li><div><b>고디바</b><span>한국판 초콜릿 및 캔디 1위</span></div><span class="chip stop">한국에도</span></li>
+        <li><div><b>제트스트림</b><span>한국판 펜 및 필기구 2위</span></div><span class="chip stop">한국에도</span></li>
+        <li><div><b>글렌피딕 12년</b><span>한국판 위스키 및 증류주 3위</span></div><span class="chip stop">한국에도</span></li>
+        <li><div><b>세잔느</b><span>한국판 뷰티 및 퍼스널케어에 없음</span></div><span class="chip ok">일본에서</span></li>
+      </ul><hr>
+      <div class="sign"><p>한국에도 있는 것<b>60개 중 31개</b></p><svg class="stamp" viewBox="0 0 100 100" role="img" aria-label="일단 비교 도장"><g fill="none" stroke="currentColor"><circle cx="50" cy="50" r="46" stroke-width="4"/><circle cx="50" cy="50" r="39" stroke-width="1.5"/></g><g fill="currentColor" text-anchor="middle" font-weight="800"><text x="50" y="42" font-size="17">일단</text><text x="50" y="70" font-size="27">비교</text></g></svg></div><div class="bars" aria-hidden="true"><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i></div>
+    </div></div></div></div>
+  </section>
+  <section id="pick">
+    <h2 class="sec">뭘 사려고 하세요?</h2>
+    <div class="bento">
+      <div class="sheet"><p class="src">주황 칸은 한국 AI 순위에도 있는 것이에요.</p>
+      <ul class="rows">
+      <li><a href="q/whisky/"><span class="what">위스키</span><span class="blocks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="many">6개 중 6개</span></a></li>
+      <li><a href="q/chocolate/"><span class="what">초콜릿</span><span class="blocks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="many">6개 중 5개</span></a></li>
+      <li><a href="q/mechanical-pencil/"><span class="what">필기감 좋은 샤프</span><span class="blocks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="many">6개 중 5개</span></a></li>
+      <li><a href="q/ballpoint-pen/"><span class="what">매일 쓰는 볼펜</span><span class="blocks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="many">6개 중 4개</span></a></li>
+      <li><a href="q/budget-cosmetics/"><span class="what">저렴하고 좋은 브랜드</span><span class="blocks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="many">6개 중 3개</span></a></li>
+      <li><a href="q/pore-mask/"><span class="what">모공 팩</span><span class="blocks" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="many">6개 중 2개</span></a></li>
+      <li><a href="q/gummy/"><span class="what">젤리</span><span class="blocks" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="many">6개 중 2개</span></a></li>
+      <li><a href="q/rice-cracker/"><span class="what">쌀과자</span><span class="blocks" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="many">6개 중 2개</span></a></li>
+      <li><a href="q/sunscreen/"><span class="what">민감한 피부용 선크림</span><span class="blocks" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span><span class="many">6개 중 1개</span></a></li>
+      <li><a href="q/eyeliner/"><span class="what">안 번지는 아이라이너</span><span class="blocks" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span><span class="many">6개 중 1개</span></a></li>
+      </ul>
+      <p class="src">한국판 순위가 없어 비교하지 못한 것: <a href="q/gift-sweets/">나눠 줄 과자</a>, <a href="q/sweet-bread/">편의점 빵</a></p></div>
+      <div class="side">
+        <div class="tile blue"><p class="huge">31<small>/ 60</small></p><p>일본까지 가서 사려던 것 중 한국 AI도 추천하는 제품이나 브랜드예요.</p></div>
+        <div class="tile dark"><h3>매장 가격을 넣으면<br>도장을 찍어 드려요</h3><p>오늘 환율로 한국 가격과 비교하고, 면세 한도까지 계산해요.</p><p class="arrow"><span class="chip ok">일본이 쌈</span><span class="chip bad">한국이 쌈</span></p></div>
+      </div>
+    </div>
+    <p class="src">출처: <a href="https://www.genrank.com/ja-jp" target="_blank" rel="noopener">GenRank.com 일본판</a> 2026년 11월 29일 주, <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">한국판</a> 2026년 12월 20일 주 측정</p>
+  </section>
 </main>
-<footer>
+<footer class="wrap">
   <p>일본어와 한국어로 각각 질문했을 때 AI들이 추천한 제품을 맞춰 봤어요. 한국판은 종류마다 500위까지 보고, 순위에 있다고 해서 꼭 한국 매장에서 파는 것은 아니에요. 데이터 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p>
 </footer>
 <div class="bar"><div><button id="calc" disabled>가격 비교</button><button id="open" disabled>담기 기능을 불러오는 중이에요</button></div></div>
 <dialog id="sum" aria-label="가격 비교">
   <div class="show">
-    <div class="top"><h2>가격 비교</h2><button id="sumclose">닫기</button></div>
-    <p class="src" id="ratenote"></p>
-    <ul id="lines"></ul>
-    <div class="total" id="total" role="status"></div>
-    <p class="src">면세 한도는 <a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=829&#38;mi=2842" target="_blank" rel="noopener">관세청 기준</a>이에요. 술은 700ml 병으로 계산하고, 여기 담지 않은 해외 구매도 한도에 들어가요.</p>
+    <div class="paper-wrap"><div class="paper">
+      <div class="ptitle"><h2>내 영수증</h2><button id="sumclose">닫기</button></div>
+      <p class="src" id="ratenote"></p>
+      <ul id="lines"></ul><hr>
+      <div class="sign"><div id="total" role="status"></div><svg class="stamp" id="mark" viewBox="0 0 100 100" role="img" aria-label="  도장"><g fill="none" stroke="currentColor"><circle cx="50" cy="50" r="46" stroke-width="4"/><circle cx="50" cy="50" r="39" stroke-width="1.5"/></g><g fill="currentColor" text-anchor="middle" font-weight="800"><text x="50" y="42" font-size="17"></text><text x="50" y="70" font-size="27"></text></g></svg></div>
+      <div class="bars" aria-hidden="true"><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:2"></i><i style="flex:1"></i><i style="flex:2"></i><i style="flex:3"></i><i style="flex:1"></i><i style="flex:1"></i><i style="flex:2"></i></div>
+      <p class="src">면세 한도는 <a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=829&#38;mi=2842" target="_blank" rel="noopener">관세청 기준</a>이에요. 술은 700ml 병으로 계산하고, 여기 담지 않은 해외 구매도 한도에 들어가요.</p>
+    </div></div>
   </div>
 </dialog>
 <dialog id="dlg" aria-label="직원에게 보여주는 화면">
   <div class="show">
-    <div class="top"><span id="count"></span><button id="close">닫기</button></div>
+    <div class="top2"><span id="count"></span><button id="close">닫기</button></div>
     <div class="ask">
       <p class="hello" lang="ja">すみません、この商品はありますか？</p>
       <p class="name" lang="ja" id="name"></p>

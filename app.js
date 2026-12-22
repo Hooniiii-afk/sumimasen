@@ -14,7 +14,7 @@ function draw() {
     b.textContent = on ? '담음' : '담기';
   }
   $('open').disabled = $('calc').disabled = !cart.length;
-  $('calc').hidden = !cart.length;
+  document.querySelector('.bar').hidden = !cart.length;
   $('open').textContent = cart.length ? `직원에게 보여주기 (${cart.length}개)` : '담으면 가격을 비교할 수 있어요';
 }
 function load() {
@@ -76,6 +76,19 @@ function drawTotal() {
   if (bottles) rows.push(bottles * 0.7 > 2 || liquor > 400
     ? [`술 ${bottles}병(${usd(liquor)})은 면세 한도인 2L, 400달러를 넘어요. 세관에 신고해야 해요.`, 'skip']
     : [`술은 ${bottles}병, ${usd(liquor)}예요. 2L, 400달러까지 면세예요.`, '']);
+  // 두 가격을 다 넣은 제품만 더해서 어디가 싼지 도장을 찍습니다.
+  const pairs = cart.filter(p => p.yen && p.won);
+  const korea = pairs.reduce((s, p) => s + p.won * (p.qty || 1), 0), gap = korea - yen(pairs) * rate.krw;
+  const text = Math.abs(gap) < korea * 0.03 || !pairs.length ? '' : gap > 0 ? '일본이' : '한국이', old = $('mark').dataset.is;
+  const mark = $('mark'), [top, big] = mark.querySelectorAll('text');
+  if (old !== text) {
+    mark.dataset.is = top.textContent = text;
+    big.textContent = text && '싸요';
+    mark.setAttribute('aria-label', text ? `${text} 싸요` : '');
+    mark.classList.remove('hit'); void mark.getBoundingClientRect();
+    if (text) mark.classList.add('hit');
+  }
+  mark.toggleAttribute('hidden', !text);
   $('total').replaceChildren(...rows.map(([text, cls]) => el('p', { textContent: text, className: cls })));
 }
 function drawSum() {

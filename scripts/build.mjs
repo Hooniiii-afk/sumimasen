@@ -26,6 +26,10 @@ function finding(t) {
   return `일본 AI가 추천한 ${n}개 중 ${k}개는 한국 AI 순위에도 있어요. 그건 한국 가격부터 보세요.`;
 }
 
+const chip = (text, kind) => `<span class="chip ${kind}">${esc(text)}</span>`;
+const bars = code => `<div class="bars" aria-hidden="true">${[...(code + code)].map(c => `<i style="flex:${1 + (c.charCodeAt(0) * 7) % 3}"></i><i style="flex:${1 + c.charCodeAt(0) % 2}"></i>`).join('')}</div>`;
+const stamp = (top, big, id = '') => `<svg class="stamp"${id && ` id="${id}"`} viewBox="0 0 100 100" role="img" aria-label="${top} ${big} 도장"><g fill="none" stroke="currentColor"><circle cx="50" cy="50" r="46" stroke-width="4"/><circle cx="50" cy="50" r="39" stroke-width="1.5"/></g><g fill="currentColor" text-anchor="middle" font-weight="800"><text x="50" y="42" font-size="17">${top}</text><text x="50" y="70" font-size="27">${big}</text></g></svg>`;
+
 const pick = (p, t) => `
     <li>
       <div>
@@ -36,46 +40,79 @@ const pick = (p, t) => `
       </div>
       <button class="add" data-ja="${esc(p.ja)}"${p.ko ? ` data-ko="${esc(p.ko)}"` : ''}${t.alcohol ? ' data-alcohol="1"' : ''} aria-label="${esc(p.ko ?? p.ja)} 담기" disabled>담기</button>
     </li>`;
-const list = (title, items, t) => items.length ? `
-  <h2 class="part">${title}</h2>
-  <ul class="picks">${items.map(p => pick(p, t)).join('')}
-  </ul>` : '';
+const list = (title, mark, items, t) => items.length ? `
+  <section class="sheet">
+    <h2>${title} ${mark}</h2>
+    <ul class="picks">${items.map(p => pick(p, t)).join('')}
+    </ul>
+  </section>` : '';
 
 function topicMain(t, link) {
   const korean = p => p.korea || p.kr;
-  return `<p class="crumb"><a href="../../">스미마셍</a></p>
-  <nav class="tabs" aria-label="종류">
-    ${groups.map(g => link(topics.find(x => x.group === g), g, g === t.group)).join('\n    ')}
-  </nav>
-  <nav class="needs" aria-label="찾는 것">
+  return `<nav class="needs" aria-label="찾는 것">
     ${topics.filter(x => x.group === t.group).map(x => link(x, x.label, x === t)).join('\n    ')}
   </nav>
-  <h1 class="title">일본에서 살 ${esc(t.label)}</h1>
-  ${t.items.length ? `<p class="finding">${finding(t)}</p>` : '<p class="notice">이번 측정에는 추천 결과가 없어요. 다른 상황을 골라 보세요.</p>'}
-  <p class="src">출처: ${out(jaPage(t), 'GenRank.com 일본판')}, ${day(week)} 주 측정${t.korea ? `<br>비교: ${out(koPage(t), `GenRank.com 한국판 ${esc(t.korea.name)}`)}, ${day(t.korea.week)} 주 측정` : ''}</p>${t.tip ? `\n  <p class="tip">${esc(t.tip)}</p>` : ''}
+  <h1>일본에서 살 ${esc(t.label)}</h1>
+  ${t.items.length ? `<p class="lead">${finding(t)}</p>` : '<p class="notice">이번 측정에는 추천 결과가 없어요. 다른 상황을 골라 보세요.</p>'}${t.tip ? `\n  <p class="tip">${esc(t.tip)}</p>` : ''}
   <p class="notice" id="notice" role="status" hidden></p>
-  <noscript><p class="notice">자바스크립트를 켜면 제품을 담아 가격을 비교하고 직원에게 보여줄 수 있어요.</p><style>.add,.bar{display:none}</style></noscript>${t.korea
-    ? list('일본에서만 추천하는 것', t.items.filter(p => !korean(p)), t) + list('한국에서도 살 수 있는지 볼 것', t.items.filter(korean), t)
-    : list('일본 AI가 추천한 것', t.items, t)}`;
+  <noscript><p class="notice">자바스크립트를 켜면 제품을 담아 가격을 비교하고 직원에게 보여줄 수 있어요.</p><style>.add,.bar{display:none}</style></noscript>
+  <div class="cols">${t.korea
+    ? list('일본에서만 추천', chip('한국판에 없음', 'ok'), t.items.filter(p => !korean(p)), t) + list('한국에도 있어요', chip('가격부터 보기', 'stop'), t.items.filter(korean), t)
+    : list('일본 AI가 추천', chip('비교 못 함', ''), t.items, t)}
+  </div>
+  <p class="src">출처: ${out(jaPage(t), 'GenRank.com 일본판')}, ${day(week)} 주 측정${t.korea ? `<br>비교: ${out(koPage(t), `GenRank.com 한국판 ${esc(t.korea.name)}`)}, ${day(t.korea.week)} 주 측정` : ''}</p>`;
+}
+
+// 첫 화면 영수증에 찍을 제품: 종류마다 하나씩, 한국판 순위가 높은 것 셋과 한국판에 없는 것 하나
+function samples() {
+  const seen = new Set();
+  const once = x => !seen.has(x.t.korea.key) && seen.add(x.t.korea.key);
+  const all = compared.flatMap(t => t.items.map(p => ({ t, p })));
+  const top = all.filter(x => x.p.korea && !x.p.korea.near && !x.p.kr).sort((a, b) => a.p.korea.rank - b.p.korea.rank).filter(once).slice(0, 3);
+  const only = all.filter(x => x.p.ko && !x.p.korea && !x.p.kr).sort((a, b) => b.p.n - a.p.n).filter(once).slice(0, 1);
+  return [...top, ...only];
 }
 
 function homeMain() {
   const row = t => {
     const k = both(t).length, n = t.items.length;
     return `
-    <li><a href="q/${t.id}/"><span class="what">${esc(t.label)}</span><span class="dots" aria-hidden="true">${t.items.map((_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join('')}</span><span class="many">${k ? `${n}개 중 ${k}개` : '없음'}</span></a></li>`;
+      <li><a href="q/${t.id}/"><span class="what">${esc(t.label)}</span><span class="blocks" aria-hidden="true">${t.items.map((_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join('')}</span><span class="many">${k ? `${n}개 중 ${k}개` : '없음'}</span></a></li>`;
   };
   const rows = [...compared].sort((a, b) => both(b).length / b.items.length - both(a).length / a.items.length);
   const rest = topics.filter(t => !compared.includes(t));
-  return `<h1 class="hero">일본에서 사려던 그거,<br><mark>한국에도 있어요</mark></h1>
-  <p class="lead">일본 AI가 추천한 ${sum.all}개를 한국 AI 순위와 맞춰 보니 <b>${sum.both}개가 한국에도</b> 있었어요(같은 브랜드 포함). 살 것만 골라 담고, 매장 직원에게는 일본어로 보여주세요.</p>
-  <p class="notice" id="notice" role="status" hidden></p>
-  <h2 class="part">뭘 사려고 하세요?</h2>
-  <p class="src">노란 칸은 한국 AI 순위에도 있는 것이에요.</p>
-  <ul class="rows">${rows.map(row).join('')}
-  </ul>${rest.length ? `
-  <p class="src">한국판 순위가 없어 비교하지 못한 것: ${rest.map(t => `<a href="q/${t.id}/">${esc(t.label)}</a>`).join(', ')}</p>` : ''}
-  <p class="src">출처: ${out('https://www.genrank.com/ja-jp', 'GenRank.com 일본판')} ${day(week)} 주, ${out('https://www.genrank.com/ko-kr', '한국판')} ${day(compared[0]?.korea.week ?? week)} 주 측정</p>`;
+  const koWeek = compared[0]?.korea.week ?? week;
+  return `<section class="hero">
+    <div>
+      <h1>일본에서<br>사려던 그거,<br><em>한국에도 있어요</em></h1>
+      <p class="lead">일본 AI가 추천한 ${sum.all}개를 한국 AI 순위와 맞춰 보니 <b>${sum.both}개가 한국에도</b> 있었어요(같은 브랜드 포함). 살 것만 골라 담고, 매장 직원에게는 일본어로 보여주세요.</p>
+      <p class="notice" id="notice" role="status" hidden></p>
+      <a class="main" href="#pick">뭘 살지 골라 보기</a>
+    </div>
+    <div class="printer"><div class="slot" aria-hidden="true"><i></i></div><div class="feed"><div class="paper-wrap"><div class="paper">
+      <p class="ptitle">맞춰 본 영수증 ${chip('실제 순위', 'ai')}</p><hr>
+      <p class="kv"><span>일본판</span><span>${day(week)} 주</span></p>
+      <p class="kv"><span>한국판</span><span>${day(koWeek)} 주</span></p><hr>
+      <ul class="found">${samples().map(({ t, p }) => `
+        <li><div><b>${esc(p.ko)}</b><span>${p.korea ? `한국판 ${esc(t.korea.name)} ${p.korea.rank}위` : `한국판 ${esc(t.korea.name)}에 없음`}</span></div>${p.korea ? chip('한국에도', 'stop') : chip('일본에서', 'ok')}</li>`).join('')}
+      </ul><hr>
+      <div class="sign"><p>한국에도 있는 것<b>${sum.all}개 중 ${sum.both}개</b></p>${stamp('일단', '비교')}</div>${bars(week + koWeek)}
+    </div></div></div></div>
+  </section>
+  <section id="pick">
+    <h2 class="sec">뭘 사려고 하세요?</h2>
+    <div class="bento">
+      <div class="sheet"><p class="src">주황 칸은 한국 AI 순위에도 있는 것이에요.</p>
+      <ul class="rows">${rows.map(row).join('')}
+      </ul>${rest.length ? `
+      <p class="src">한국판 순위가 없어 비교하지 못한 것: ${rest.map(t => `<a href="q/${t.id}/">${esc(t.label)}</a>`).join(', ')}</p>` : ''}</div>
+      <div class="side">
+        <div class="tile blue"><p class="huge">${sum.both}<small>/ ${sum.all}</small></p><p>일본까지 가서 사려던 것 중 한국 AI도 추천하는 제품이나 브랜드예요.</p></div>
+        <div class="tile dark"><h3>매장 가격을 넣으면<br>도장을 찍어 드려요</h3><p>오늘 환율로 한국 가격과 비교하고, 면세 한도까지 계산해요.</p><p class="arrow">${chip('일본이 쌈', 'ok')}${chip('한국이 쌈', 'bad')}</p></div>
+      </div>
+    </div>
+    <p class="src">출처: ${out('https://www.genrank.com/ja-jp', 'GenRank.com 일본판')} ${day(week)} 주, ${out('https://www.genrank.com/ko-kr', '한국판')} ${day(koWeek)} 주 측정</p>
+  </section>`;
 }
 
 function page(topic) {
@@ -107,28 +144,38 @@ function page(topic) {
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${root}icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="${root}style.css">
 </head>
 <body data-week="${esc(week)}" data-rate="${esc(JSON.stringify(rate))}">
-<main>
+<header class="top"><div class="wrap">
+  <a class="logo" href="${topic ? root : './'}"><img src="${root}icon.svg" alt="" width="32" height="32"><span>스미<em>마셍</em></span></a>
+  <nav class="tabs" aria-label="종류">
+    ${groups.map(g => link(topics.find(x => x.group === g), g, g === topic?.group)).join('\n    ')}
+  </nav>
+</div></header>
+<main class="wrap">
   ${topic ? topicMain(topic, link) : homeMain()}
 </main>
-<footer>
+<footer class="wrap">
   <p>일본어와 한국어로 각각 질문했을 때 AI들이 추천한 제품을 맞춰 봤어요. 한국판은 종류마다 500위까지 보고, 순위에 있다고 해서 꼭 한국 매장에서 파는 것은 아니에요. 데이터 출처: ${out('https://www.genrank.com', 'GenRank.com')}</p>
 </footer>
 <div class="bar"><div><button id="calc" disabled>가격 비교</button><button id="open" disabled>담기 기능을 불러오는 중이에요</button></div></div>
 <dialog id="sum" aria-label="가격 비교">
   <div class="show">
-    <div class="top"><h2>가격 비교</h2><button id="sumclose">닫기</button></div>
-    <p class="src" id="ratenote"></p>
-    <ul id="lines"></ul>
-    <div class="total" id="total" role="status"></div>
-    <p class="src">면세 한도는 ${out('https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=829&mi=2842', '관세청 기준')}이에요. 술은 700ml 병으로 계산하고, 여기 담지 않은 해외 구매도 한도에 들어가요.</p>
+    <div class="paper-wrap"><div class="paper">
+      <div class="ptitle"><h2>내 영수증</h2><button id="sumclose">닫기</button></div>
+      <p class="src" id="ratenote"></p>
+      <ul id="lines"></ul><hr>
+      <div class="sign"><div id="total" role="status"></div>${stamp('', '', 'mark')}</div>
+      ${bars(week)}
+      <p class="src">면세 한도는 ${out('https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=829&mi=2842', '관세청 기준')}이에요. 술은 700ml 병으로 계산하고, 여기 담지 않은 해외 구매도 한도에 들어가요.</p>
+    </div></div>
   </div>
 </dialog>
 <dialog id="dlg" aria-label="직원에게 보여주는 화면">
   <div class="show">
-    <div class="top"><span id="count"></span><button id="close">닫기</button></div>
+    <div class="top2"><span id="count"></span><button id="close">닫기</button></div>
     <div class="ask">
       <p class="hello" lang="ja">すみません、この商品はありますか？</p>
       <p class="name" lang="ja" id="name"></p>
