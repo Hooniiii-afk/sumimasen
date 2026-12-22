@@ -119,8 +119,8 @@ function homeMain() {
   const facts = [...compared].filter(t => foreign(t).length * 2 > t.items.length).sort((a, b) => foreign(b).length - foreign(a).length).slice(0, 2);
   return `<section class="hero">
     <div class="intro">
-      <h1>일본에서 사려던 그거,<br><em>한국에도 있어요</em></h1>
-      <p class="lead">일본 매장에서 계산하기 전에, 사려는 것을 눌러 보세요. 한국에도 있는지 알려드려요.</p>
+      <h1>그거 일본 거<br><em>아니에요</em></h1>
+      <p class="lead">일본 매장에서 계산하기 전에, 사려는 것을 눌러 보세요. 일본 브랜드가 맞는지, 한국에도 있는지 알려드려요.</p>
       <p class="notice" id="notice" role="status" hidden></p>
       <nav class="needs" aria-label="살 것 고르기">
         ${[...rows, ...rest].map(t => `<a href="q/${t.id}/">${esc(t.label)}</a>`).join('\n        ')}
@@ -169,10 +169,10 @@ function page(topic) {
   const root = topic ? '../../' : '';
   const path = topic ? `q/${topic.id}/` : '';
   const link = (t, text, on) => `<a href="${root}q/${t.id}/"${on ? ' aria-current="true"' : ''}>${esc(text)}</a>`;
-  const title = topic ? `일본에서 살 ${topic.label}, 한국에도 있을까? | 스미마셍` : '스미마셍 | 일본에서 사려던 그거, 한국에도 있어요';
+  const title = topic ? `일본에서 살 ${topic.label}, 한국에도 있을까? | 그거 일본 거 아니에요` : '그거 일본 거 아니에요 | 일본에서 사기 전에 보는 쇼핑 확인';
   const about = topic
     ? `${finding(topic)} ${topic.items.slice(0, 3).map(p => p.ko ?? p.ja).join(', ')} 등을 담아 가격을 비교해 보세요.`.trim()
-    : `일본 AI가 추천한 ${sum.all}개 중 ${sum.both}개는 한국 AI 순위에도 있어요. 일본에서 살 것만 골라 담고, 엔화 가격을 한국 가격과 비교하세요.`;
+    : `일본 AI가 추천한 ${sum.all}개 중 ${sum.both}개는 한국 AI 순위에도 있고, ${compared.reduce((n, t) => n + foreign(t).length, 0)}개는 일본 브랜드가 아니에요. 일본에서 살 것만 골라 담고, 엔화 가격을 한국 가격과 비교하세요.`;
   const image = `${SITE}og/${topic?.id ?? 'home'}.png`;
 
   return `<!DOCTYPE html>
@@ -185,7 +185,7 @@ function page(topic) {
 <link rel="canonical" href="${SITE}${path}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:site_name" content="스미마셍">
+<meta property="og:site_name" content="그거 일본 거 아니에요">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(about)}">
 <meta property="og:url" content="${SITE}${path}">
@@ -199,7 +199,7 @@ function page(topic) {
 </head>
 <body data-week="${esc(week)}" data-koweek="${esc(compared[0]?.korea.week ?? '')}" data-rate="${esc(JSON.stringify(rate))}">
 <header class="top"><div class="wrap">
-  <a class="logo" href="${topic ? root : './'}"><img src="${root}icon.svg" alt="" width="32" height="32"><span>스미<em>마셍</em></span></a>
+  <a class="logo" href="${topic ? root : './'}"><img src="${root}icon.svg" alt="" width="32" height="32"><span>그거 일본 거 <em>아니에요</em></span></a>
   <nav class="tabs" aria-label="종류">
     ${groups.map(g => link(topics.find(x => x.group === g), g, g === topic?.group)).join('\n    ')}
   </nav>
