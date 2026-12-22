@@ -3,68 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>스미마셍 | 일본 매장에서 보여주는 쇼핑 목록</title>
-<meta name="description" content="일본 AI가 일본어로 추천한 제품을 골라 담고, 매장 직원에게 일본어로 보여주세요.">
-<style>
-:root{--ink:#1c2340;--sub:#5b6280;--line:#d9dce8;--paper:#fff;--pop:#ffe14a;--red:#d92b1f}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
-[lang=ja]{font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
-main,footer{max-width:640px;margin:0 auto;padding:0 20px}
-main{padding-bottom:110px}
-h1{font-size:34px;line-height:1.25;letter-spacing:-.03em;margin:36px 0 10px}
-h1 mark{background:linear-gradient(transparent 58%,var(--pop) 58%);color:inherit}
-.lead{margin:0 0 26px;color:var(--sub)}
-button{font:inherit;color:inherit;cursor:pointer;border-radius:6px}
-button:focus-visible,a:focus-visible{outline:3px solid #3d6bff;outline-offset:2px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px}
-.tabs button{border:1.5px solid var(--line);background:none;padding:9px 15px;min-height:44px}
-.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
-.needs{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:14px}
-.needs button{border:0;background:none;padding:0;min-height:44px;color:var(--sub);border-bottom:3px solid transparent;border-radius:0}
-.needs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--pop)}
-.tip{margin:0 0 6px;font-size:15px;color:var(--sub)}
-.kr{display:block;font-size:14px;color:var(--red)}
-h2{font-size:20px;margin:26px 0 4px}
-ol{list-style:none;margin:0;padding:0}
-#picks li{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
-.rank{font-size:22px;font-weight:800;color:var(--red)}
-.ko{font-weight:700;display:block}
-.ja,.by{font-size:14px;color:var(--sub);display:block}
-.add{border:1.5px solid var(--ink);background:none;min-width:64px;min-height:44px;font-weight:700}
-.add[aria-pressed=true]{background:var(--pop)}
-.bar{position:fixed;inset:auto 0 0;background:var(--paper);border-top:1px solid var(--line);padding:12px 20px}
-.bar button{display:block;width:100%;max-width:600px;margin:auto;min-height:52px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:17px}
-.bar button:disabled{background:#e9ebf2;color:var(--sub);cursor:default}
-footer{padding-bottom:110px;font-size:13px;color:var(--sub)}
-footer a{color:inherit}
-dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--pop);color:var(--ink)}
-.show{min-height:100%;max-width:640px;margin:auto;padding:20px;display:flex;flex-direction:column}
-.top,.nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.show button{background:none;border:1.5px solid var(--ink);min-height:48px;padding:0 18px;font-weight:700}
-.show button:disabled{opacity:.3}
-.ask{margin:auto 0;padding:28px 0}
-.ask p{margin:0}
-.ask .hello{font-size:22px;font-weight:700}
-.ask .name{font-size:clamp(34px,10vw,56px);line-height:1.25;font-weight:800;margin:14px 0 20px;overflow-wrap:anywhere;word-break:normal}
-.ask .alt{font-size:18px}
-.ask .mean{margin-top:26px;padding-top:14px;border-top:1.5px solid var(--ink);font-size:14px}
-</style>
+<title>스미마셍 | 일본에서 뭘 살지, 현지 AI 추천으로 담기</title>
+<meta name="description" content="화장품, 선물, 간식, 필기구까지. 일본어로 물었을 때 AI들이 추천한 제품을 담고, 매장 직원에게 일본어로 보여주세요.">
+<link rel="canonical" href="https://hooniiii-afk.github.io/sumimasen/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="스미마셍">
+<meta property="og:title" content="스미마셍 | 일본에서 뭘 살지, 현지 AI 추천으로 담기">
+<meta property="og:description" content="화장품, 선물, 간식, 필기구까지. 일본어로 물었을 때 AI들이 추천한 제품을 담고, 매장 직원에게 일본어로 보여주세요.">
+<meta property="og:url" content="https://hooniiii-afk.github.io/sumimasen/">
+<meta property="og:image" content="https://hooniiii-afk.github.io/sumimasen/og/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-week="2026-11-29">
 <main>
-  <h1>일본에선 뭘 사지?<br><mark>현지 AI 추천</mark>으로 담기</h1>
+  <h1 class="hero">일본에선 뭘 사지?<br><mark>현지 AI 추천</mark>으로 담기</h1>
   <p class="lead">담은 제품은 매장 직원에게 일본어로 보여줄 수 있어요.</p>
-  <div class="tabs" id="groups" role="group" aria-label="종류"></div>
-  <div class="needs" id="needs" role="group" aria-label="찾는 것"></div>
-  <h2 id="title"></h2>
-  <p class="tip" id="tip"></p>
-  <ol id="picks"></ol>
+  <nav class="tabs" aria-label="종류">
+    <a href="q/sunscreen/" aria-current="true">화장품</a>
+    <a href="q/gift-sweets/">선물</a>
+    <a href="q/gummy/">간식</a>
+    <a href="q/ballpoint-pen/">필기구</a>
+  </nav>
+  <nav class="needs" aria-label="찾는 것">
+    <a href="q/sunscreen/" aria-current="true">민감한 피부용 선크림</a>
+    <a href="q/pore-mask/">모공 팩</a>
+    <a href="q/eyeliner/">안 번지는 아이라이너</a>
+    <a href="q/budget-cosmetics/">저렴하고 좋은 브랜드</a>
+  </nav>
+  <h2 class="title">일본 AI가 추천한 민감한 피부용 선크림</h2>
+  <p class="src">출처: <a href="https://www.genrank.com/ja-jp/q/sunscreens-sensitive-skin-ja" target="_blank" rel="noopener">GenRank.com</a>, 2026년 11월 29일 주 측정</p>
+  <p class="tip">100ml가 넘는 용기는 기내에 못 들고 타요. 위탁 수하물에 넣으세요.</p>
+  <p class="notice" id="notice" role="status" hidden></p>
+  <noscript><p class="notice">자바스크립트를 켜면 제품을 담아 직원에게 보여줄 수 있어요.</p><style>.add,.bar{display:none}</style></noscript>
+  <ol class="picks">
+    <li>
+      <span class="rank">1</span>
+      <div>
+        <span class="ko">큐렐 스킨리페어 UV 세럼</span><span class="ja" lang="ja">キュレル 潤浸保湿 スキンリペアUVセラム</span>
+        <span class="by">AI 6곳 중 4곳이 추천</span>
+      </div>
+      <button class="add" data-ja="キュレル 潤浸保湿 スキンリペアUVセラム" data-ko="큐렐 스킨리페어 UV 세럼" aria-label="큐렐 스킨리페어 UV 세럼 담기" disabled>담기</button>
+    </li>
+    <li>
+      <span class="rank">2</span>
+      <div>
+        <span class="ko">미논 UV 마일드 밀크</span><span class="ja" lang="ja">ミノン UVマイルドミルク</span>
+        <span class="by">AI 6곳 중 3곳이 추천</span>
+      </div>
+      <button class="add" data-ja="ミノン UVマイルドミルク" data-ko="미논 UV 마일드 밀크" aria-label="미논 UV 마일드 밀크 담기" disabled>담기</button>
+    </li>
+    <li>
+      <span class="rank">3</span>
+      <div>
+        <span class="ko">큐렐 UV 에센스</span><span class="ja" lang="ja">キュレル 潤浸保湿 UVエッセンス</span>
+        <span class="by">AI 6곳 중 3곳이 추천</span>
+      </div>
+      <button class="add" data-ja="キュレル 潤浸保湿 UVエッセンス" data-ko="큐렐 UV 에센스" aria-label="큐렐 UV 에센스 담기" disabled>담기</button>
+    </li>
+    <li>
+      <span class="rank">4</span>
+      <div>
+        <span class="ko">아넷사 퍼펙트 UV 마일드 밀크</span><span class="ja" lang="ja">アネッサ パーフェクトUV マイルドミルク NA</span>
+        <span class="by">AI 6곳 중 3곳이 추천</span>
+      </div>
+      <button class="add" data-ja="アネッサ パーフェクトUV マイルドミルク NA" data-ko="아넷사 퍼펙트 UV 마일드 밀크" aria-label="아넷사 퍼펙트 UV 마일드 밀크 담기" disabled>담기</button>
+    </li>
+    <li>
+      <span class="rank">5</span>
+      <div>
+        <span class="ko">미논 UV 마일드 젤</span><span class="ja" lang="ja">ミノン UVマイルドジェル</span>
+        <span class="by">AI 6곳 중 2곳이 추천</span>
+      </div>
+      <button class="add" data-ja="ミノン UVマイルドジェル" data-ko="미논 UV 마일드 젤" aria-label="미논 UV 마일드 젤 담기" disabled>담기</button>
+    </li>
+    <li>
+      <span class="rank">6</span>
+      <div>
+        <span class="ko">노브 UV 실드 EX</span><span class="ja" lang="ja">NOV UVシールドEX</span>
+        <span class="by">AI 6곳 중 2곳이 추천</span>
+      </div>
+      <button class="add" data-ja="NOV UVシールドEX" data-ko="노브 UV 실드 EX" aria-label="노브 UV 실드 EX 담기" disabled>담기</button>
+    </li>
+  </ol>
 </main>
 <footer>
-  <p>출처: <a id="src" target="_blank" rel="noopener">GenRank.com</a> 일본판. 일본어로 질문했을 때 여러 AI가 함께 추천한 순서예요. <span id="note"></span></p>
+  <p>일본어로 질문했을 때 여러 AI가 함께 추천한 순서예요. 데이터는 <a href="https://www.genrank.com/ja-jp" target="_blank" rel="noopener">GenRank.com 일본판</a>에서 가져와요.</p>
 </footer>
-<div class="bar"><button id="open"></button></div>
+<div class="bar"><button id="open" disabled>담기 기능을 불러오는 중이에요</button></div>
 <dialog id="dlg" aria-label="직원에게 보여주는 화면">
   <div class="show">
     <div class="top"><span id="count"></span><button id="close">닫기</button></div>
@@ -74,81 +104,9 @@ dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;
       <p class="alt" lang="ja">なければ、似ている商品を教えてください。</p>
       <p class="mean" id="mean"></p>
     </div>
-    <div class="nav"><button id="prev">이전</button><button id="next">다음</button></div>
+    <div class="nav"><button id="prev">이전</button><button id="drop">빼기</button><button id="next">다음</button></div>
   </div>
 </dialog>
-<script src="data.js"></script>
-<script>
-const DATA = window.GENRANK;
-const $ = id => document.getElementById(id);
-const ALL = DATA.topics.flatMap(t => t.items);
-let topic = DATA.topics[0], at = 0, cart = [];
-try { cart = JSON.parse(localStorage.getItem('cart') || '[]').filter(j => ALL.some(p => p.ja === j)); } catch {}
-
-function el(tag, cls, text, lang) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (lang) e.lang = lang;
-  e.textContent = text;
-  return e;
-}
-function toggle(ja) {
-  cart = cart.includes(ja) ? cart.filter(x => x !== ja) : [...cart, ja];
-  try { localStorage.setItem('cart', JSON.stringify(cart)); } catch {}
-}
-function drawAdd(b, ja) {
-  const on = cart.includes(ja);
-  b.setAttribute('aria-pressed', on);
-  b.textContent = on ? '담음' : '담기';
-}
-function drawBar() {
-  $('open').disabled = !cart.length;
-  $('open').textContent = cart.length ? `직원에게 보여주기 (${cart.length}개)` : '제품을 담으면 일본어로 보여줄 수 있어요';
-}
-function chips(box, labels, now, pick) {
-  box.replaceChildren(...labels.map(k => {
-    const b = el('button', '', k);
-    b.setAttribute('aria-pressed', k === now);
-    b.onclick = () => { pick(k); draw(); [...box.children].find(x => x.textContent === k).focus(); };
-    return b;
-  }));
-}
-function draw() {
-  const T = DATA.topics, same = T.filter(t => t.group === topic.group);
-  chips($('groups'), [...new Set(T.map(t => t.group))], topic.group, g => topic = T.find(t => t.group === g));
-  chips($('needs'), same.map(t => t.label), topic.label, l => topic = same.find(t => t.label === l));
-  $('title').textContent = `일본 AI가 추천한 ${topic.label}`;
-  $('tip').textContent = topic.tip || '';
-  $('tip').hidden = !topic.tip;
-  $('src').href = 'https://www.genrank.com/ja-jp/q/' + topic.slug;
-  $('note').textContent = DATA.sample ? '지금은 2026년 12월 순위를 옮겨 적은 시안이에요.' : `${DATA.week} 주 측정.`;
-  $('picks').replaceChildren(...topic.items.map((p, i) => {
-    const li = el('li', '', ''), info = el('div', '', ''), b = el('button', 'add', '');
-    if (p.ko) info.append(el('span', 'ko', p.ko), el('span', 'ja', p.ja, 'ja'));
-    else info.append(el('span', 'ko', p.ja, 'ja'));
-    info.append(el('span', 'by', `AI ${topic.total}곳 중 ${p.n}곳이 추천`));
-    if (p.kr) info.append(el('span', 'kr', '한국 브랜드예요. 한국 가격과 비교해 보세요.'));
-    b.setAttribute('aria-label', (p.ko || p.ja) + ' 담기');
-    b.onclick = () => { toggle(p.ja); drawAdd(b, p.ja); drawBar(); };
-    drawAdd(b, p.ja);
-    li.append(el('span', 'rank', i + 1), info, b);
-    return li;
-  }));
-  drawBar();
-}
-function drawCard() {
-  const p = ALL.find(x => x.ja === cart[at]);
-  $('name').textContent = p.ja;
-  $('mean').textContent = `"실례합니다, 이 상품 있나요? 없으면 비슷한 상품을 알려주세요."${p.ko ? ` (${p.ko})` : ''}`;
-  $('count').textContent = `${at + 1} / ${cart.length}`;
-  $('prev').disabled = at === 0;
-  $('next').disabled = at === cart.length - 1;
-}
-$('open').onclick = () => { at = 0; drawCard(); $('dlg').showModal(); };
-$('close').onclick = () => $('dlg').close();
-$('prev').onclick = () => { at--; drawCard(); };
-$('next').onclick = () => { at++; drawCard(); };
-draw();
-</script>
+<script src="app.js" onerror="const b=document.getElementById('open');b.textContent='담기를 못 불러왔어요. 새로고침';b.disabled=false;b.onclick=()=>location.reload()"></script>
 </body>
 </html>

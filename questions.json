@@ -1,14 +1,14 @@
 [
- {"slug":"sunscreens-sensitive-skin-ja","group":"화장품","label":"민감한 피부용 선크림","tip":"100ml가 넘는 용기는 기내에 못 들고 타요. 위탁 수하물에 넣으세요."},
- {"slug":"beauty-masks-best-general-4-ja","group":"화장품","label":"모공 팩","tip":"100ml가 넘는 용기는 기내에 못 들고 타요. 위탁 수하물에 넣으세요."},
- {"slug":"beauty-eye-makeup-best-general-ja","group":"화장품","label":"안 번지는 아이라이너"},
- {"slug":"beauty-best-budget-cosmetics","group":"화장품","label":"저렴하고 좋은 브랜드"},
- {"slug":"food-souvenirs-best-gift-sweets","group":"선물","label":"나눠 줄 과자"},
- {"slug":"chocolates-gifting-ja","group":"선물","label":"초콜릿"},
- {"slug":"food-spirits-best-gift-ja","group":"선물","label":"위스키","tip":"술은 합쳐서 2L, 400달러 이하까지만 면세예요. 출국 전에 관세청 기준을 한 번 더 확인하세요."},
- {"slug":"gummy-candies-ja","group":"간식","label":"젤리"},
- {"slug":"food-snacks-best-rice-crackers","group":"간식","label":"쌀과자"},
- {"slug":"food-bread-best-sweet-buns","group":"간식","label":"편의점 빵","tip":"유통기한이 짧으니 일본에서 바로 드세요."},
- {"slug":"pens-everyday-writing-ja","group":"필기구","label":"매일 쓰는 볼펜"},
- {"slug":"office-pens-best-general-ja","group":"필기구","label":"필기감 좋은 샤프"}
+ {"id":"sunscreen","slug":"sunscreens-sensitive-skin-ja","group":"화장품","label":"민감한 피부용 선크림","tip":"100ml가 넘는 용기는 기내에 못 들고 타요. 위탁 수하물에 넣으세요."},
+ {"id":"pore-mask","slug":"beauty-masks-best-general-4-ja","group":"화장품","label":"모공 팩","tip":"100ml가 넘는 용기는 기내에 못 들고 타요. 위탁 수하물에 넣으세요."},
+ {"id":"eyeliner","slug":"beauty-eye-makeup-best-general-ja","group":"화장품","label":"안 번지는 아이라이너"},
+ {"id":"budget-cosmetics","slug":"beauty-best-budget-cosmetics","group":"화장품","label":"저렴하고 좋은 브랜드"},
+ {"id":"gift-sweets","slug":"food-souvenirs-best-gift-sweets","group":"선물","label":"나눠 줄 과자"},
+ {"id":"chocolate","slug":"chocolates-gifting-ja","group":"선물","label":"초콜릿"},
+ {"id":"whisky","slug":"food-spirits-best-gift-ja","group":"선물","label":"위스키","tip":"술은 합쳐서 2L, 400달러 이하까지만 면세예요. 출국 전에 관세청 기준을 한 번 더 확인하세요."},
+ {"id":"gummy","slug":"gummy-candies-ja","group":"간식","label":"젤리"},
+ {"id":"rice-cracker","slug":"food-snacks-best-rice-crackers","group":"간식","label":"쌀과자"},
+ {"id":"sweet-bread","slug":"food-bread-best-sweet-buns","group":"간식","label":"편의점 빵","tip":"유통기한이 짧으니 일본에서 바로 드세요."},
+ {"id":"ballpoint-pen","slug":"pens-everyday-writing-ja","group":"필기구","label":"매일 쓰는 볼펜"},
+ {"id":"mechanical-pencil","slug":"office-pens-best-general-ja","group":"필기구","label":"필기감 좋은 샤프"}
 ]

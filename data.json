@@ -1,7 +1,8 @@
-window.GENRANK = {
+{
  "week": "2026-11-29",
  "topics": [
   {
+   "id": "sunscreen",
    "slug": "sunscreens-sensitive-skin-ja",
    "group": "화장품",
    "label": "민감한 피부용 선크림",
@@ -41,6 +42,7 @@ window.GENRANK = {
    ]
   },
   {
+   "id": "pore-mask",
    "slug": "beauty-masks-best-general-4-ja",
    "group": "화장품",
    "label": "모공 팩",
@@ -82,6 +84,7 @@ window.GENRANK = {
    ]
   },
   {
+   "id": "eyeliner",
    "slug": "beauty-eye-makeup-best-general-ja",
    "group": "화장품",
    "label": "안 번지는 아이라이너",
@@ -120,6 +123,7 @@ window.GENRANK = {
    ]
   },
   {
+   "id": "budget-cosmetics",
    "slug": "beauty-best-budget-cosmetics",
    "group": "화장품",
    "label": "저렴하고 좋은 브랜드",
@@ -159,6 +163,7 @@ window.GENRANK = {
    ]
   },
   {
+   "id": "gift-sweets",
    "slug": "food-souvenirs-best-gift-sweets",
    "group": "선물",
    "label": "나눠 줄 과자",
@@ -197,6 +202,7 @@ window.GENRANK = {
    ]
   },
   {
+   "id": "chocolate",
    "slug": "chocolates-gifting-ja",
    "group": "선물",
    "label": "초콜릿",
@@ -235,6 +241,7 @@ window.GENRANK = {
    ]
   },
   {
+   "id": "whisky",
    "slug": "food-spirits-best-gift-ja",
    "group": "선물",
    "label": "위스키",
@@ -274,6 +281,7 @@ window.GENRANK = {
    ]
   },
   {
+   "id": "gummy",
    "slug": "gummy-candies-ja",
    "group": "간식",
    "label": "젤리",
@@ -312,6 +320,7 @@ window.GENRANK = {
    ]
   },
   {
+   "id": "rice-cracker",
    "slug": "food-snacks-best-rice-crackers",
    "group": "간식",
    "label": "쌀과자",
@@ -350,6 +359,7 @@ window.GENRANK = {
    ]
   },
   {
+   "id": "sweet-bread",
    "slug": "food-bread-best-sweet-buns",
    "group": "간식",
    "label": "편의점 빵",
@@ -389,6 +399,7 @@ window.GENRANK = {
    ]
   },
   {
+   "id": "ballpoint-pen",
    "slug": "pens-everyday-writing-ja",
    "group": "필기구",
    "label": "매일 쓰는 볼펜",
@@ -427,6 +438,7 @@ window.GENRANK = {
    ]
   },
   {
+   "id": "mechanical-pencil",
    "slug": "office-pens-best-general-ja",
    "group": "필기구",
    "label": "필기감 좋은 샤프",
@@ -465,4 +477,4 @@ window.GENRANK = {
    ]
   }
  ]
-};
+}
