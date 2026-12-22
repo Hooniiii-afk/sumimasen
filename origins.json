@@ -1,0 +1,17 @@
+[
+ { "find": ["GODIVA", "ゴディバ"], "country": "벨기에", "src": "https://en.wikipedia.org/wiki/Godiva_Chocolatier" },
+ { "find": ["ピエール マルコリーニ"], "country": "벨기에", "src": "https://en.wikipedia.org/wiki/Pierre_Marcolini" },
+ { "find": ["ラ・メゾン・デュ・ショコラ"], "country": "프랑스", "src": "https://en.wikipedia.org/wiki/La_Maison_du_Chocolat" },
+ { "find": ["JEAN-PAUL HÉVIN", "ジャン＝ポール・エヴァン"], "country": "프랑스", "src": "https://fr.wikipedia.org/wiki/Jean-Paul_H%C3%A9vin" },
+ { "find": ["リンツ", "リンドール"], "country": "스위스", "src": "https://en.wikipedia.org/wiki/Lindt" },
+ { "find": ["グレンフィディック"], "country": "스코틀랜드", "src": "https://en.wikipedia.org/wiki/Glenfiddich_distillery" },
+ { "find": ["グレンリベット"], "country": "스코틀랜드", "src": "https://en.wikipedia.org/wiki/The_Glenlivet_distillery" },
+ { "find": ["マッカラン"], "country": "스코틀랜드", "src": "https://en.wikipedia.org/wiki/The_Macallan_distillery" },
+ { "find": ["メーカーズマーク"], "country": "미국", "src": "https://en.wikipedia.org/wiki/Maker%27s_Mark" },
+ { "find": ["Kiehl's"], "country": "미국", "src": "https://en.wikipedia.org/wiki/Kiehl%27s" },
+ { "find": ["innisfree", "イニスフリー"], "country": "한국", "src": "https://en.wikipedia.org/wiki/Innisfree_(brand)" },
+ { "find": ["rom&nd", "ロムアンド"], "country": "한국", "src": "https://romand.co.kr" },
+ { "find": ["ロイズ"], "country": "일본", "src": "https://www.royce.com" },
+ { "find": ["知多", "サントリー", "山崎", "白州", "響"], "country": "일본", "src": "https://www.suntory.co.jp/whisky/" },
+ { "find": ["ニッカ", "余市", "宮城峡", "竹鶴"], "country": "일본", "src": "https://www.nikka.com" }
+]

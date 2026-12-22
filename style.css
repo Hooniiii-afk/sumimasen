@@ -122,6 +122,17 @@ h1{font-size:40px;line-height:1.22;letter-spacing:-.045em;font-weight:780;text-w
 #sum .notice{margin-top:4px;color:var(--warn)}
 #retry{min-height:44px;padding:0 14px;font-size:14px}
 
+.first{margin-bottom:76px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
+.facts h3{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:20px;letter-spacing:-.03em}
+.facts ul{margin:12px 0}
+.facts li{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:46px}
+.facts li+li{border-top:1.5px dashed #d3d9e3}
+.facts li b{font-weight:650}
+.facts li a{padding:10px 0;color:var(--warn);font-weight:700;white-space:nowrap;text-underline-offset:3px}
+.home{color:var(--ink-3)}
+@media (max-width:760px){.facts{grid-template-columns:minmax(0,1fr)}}
+
 /* 상황별 화면 */
 .needs{display:flex;flex-wrap:wrap;gap:8px;padding:28px 0 26px}
 .needs a{display:inline-flex;align-items:center;min-height:44px;padding:0 17px;border:1px solid var(--edge);border-radius:999px;background:#fff;font-weight:550;text-decoration:none}
