@@ -1,4 +1,4 @@
-// GenRank API에서 질문별 추천 결과를 받아 data.json에 저장하고 화면을 다시 만듭니다.
+// GenRank API에서 일본판 추천 결과와 한국판 순위를 받아 서로 맞춰 보고, data.json에 저장한 뒤 화면을 다시 만듭니다.
 // API 오류가 나면 아무것도 바꾸지 않고 끝나서, 화면에는 지난 결과가 그대로 남습니다.
 // 실행: node --env-file=.env scripts/fetch.mjs   (키는 .env에만 두고, 브라우저로는 보내지 않습니다)
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -10,14 +10,55 @@ if (!KEY?.startsWith('grk_')) { console.error('.env 파일에 GENRANK_API_KEY=gr
 const questions = JSON.parse(readFileSync('questions.json', 'utf8'));
 const names = JSON.parse(readFileSync('names.json', 'utf8'));
 
-const url = `${BASE}/questions/results?language=ja&slugs=${questions.map(q => q.slug).join(',')}`;
-const res = await fetch(url, { headers: { Authorization: `Bearer ${KEY}` } });
-const body = await res.json().catch(() => ({}));
-if (!res.ok) { console.error(`API 오류 ${res.status}: ${body.error ?? ''}`); process.exit(1); }
+const matches = JSON.parse(readFileSync('matches.json', 'utf8'));
+const TOP = 500; // 한국판은 종류마다 500위까지 봅니다
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+async function get(path) {
+  for (let tries = 1; ; tries++) {
+    const res = await fetch(BASE + path, { headers: { Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(20000) });
+    const body = await res.json().catch(() => ({}));
+    if (res.ok) return body;
+    if (res.status === 429 && tries < 4) { console.warn('요청이 많아 1분 쉽니다.'); await wait(61000); continue; }
+    console.error(`API 오류 ${res.status}: ${body.error ?? ''}`);
+    process.exit(1);
+  }
+}
+
+const body = await get(`/questions/results?language=ja&slugs=${questions.map(q => q.slug).join(',')}`);
+
+// 일본판 질문과 같은 종류의 한국판 순위를 받습니다. 한국판에 없는 종류는 목록이 비어 있습니다.
+const korea = {};
+for (const key of new Set(body.results.map(r => r.question.categories[0]))) {
+  const list = [];
+  for (let offset = 0; offset < TOP; offset += 100) {
+    await wait(+(process.env.GENRANK_WAIT ?? 2100)); // 1분에 30건까지
+    const page = await get(`/categories/${key}/rankings?language=ko&limit=100&offset=${offset}`);
+    list.push(...page.rankings);
+    korea[key] = { key, name: page.category.name_ko, week: page.week_start, list };
+    if (offset + 100 >= (page.total ?? 0)) break;
+  }
+  console.log(`한국판 ${korea[key].name}: ${list.length}개`);
+}
+
+// 한국판 순위에서 같은 제품을 찾습니다. 표기가 다르면 matches.json에 적은 이름으로 찾고,
+// 같은 제품은 없고 같은 브랜드만 있으면 near로 표시합니다.
+const flat = s => s.toLowerCase().replace(/\s+/g, '');
+// 단어 첫머리부터 맞을 때만 같은 이름으로 봅니다 ('더마비 세라'에서 '비세'를 찾지 않도록).
+const has = (name, word) => name.split(/\s+/).some((_, i, all) => flat(all.slice(i).join('')).startsWith(flat(word)));
+function inKorea(ko, key) {
+  const { find = [ko.replace(/\(.*?\)/g, '')], near } = matches[ko] ?? {};
+  // 같은 종류에서 먼저 찾고, 없으면 그 아래 종류에서 찾습니다.
+  for (const kr of Object.values(korea).filter(k => k.key.startsWith(key)).sort((x, y) => x.key.length - y.key.length)) {
+    const hit = kr.list.find(e => find.some(w => has(e.name, w)));
+    if (hit) return { rank: hit.rank, name: hit.name, ...(kr.key !== key && { in: kr.name }), ...((near || kr.key !== key) && { near: true }) };
+  }
+}
 
 const unnamed = new Set();
 const topics = questions.map(q => {
   const r = body.results?.find(x => x.question.slug === q.slug);
+  const kr = korea[r?.question.categories[0]];
   const answers = (r?.responses ?? []).filter(a => a.status === 'ok');
   if (!answers.length) console.warn('결과 없음:', q.slug);
   // 제품마다 추천한 AI와 그 답변 안에서의 순서를 모읍니다. 한국어 이름이 같으면 같은 제품으로 합칩니다.
@@ -35,13 +76,20 @@ const topics = questions.map(q => {
   const items = [...found.values()]
     .sort((a, b) => b.ranks.size - a.ranks.size || avg(a) - avg(b))
     .slice(0, 6)
-    .map(({ ranks, ...p }) => ({ ...p, n: ranks.size }));
+    .map(({ ranks, ...p }) => ({ ...p, n: ranks.size, korea: p.ko && kr?.list.length ? inKorea(p.ko, kr.key) : undefined }));
   items.filter(p => !p.ko).forEach(p => unnamed.add(p.ja));
-  return { ...q, total: new Set(answers.map(a => a.model_id)).size, items };
+  return { ...q, total: new Set(answers.map(a => a.model_id)).size, ...(kr?.list.length && { korea: { key: kr.key, name: kr.name, week: kr.week } }), items };
 });
 if (topics.every(t => !t.items.length)) { console.error('받은 결과가 없어 data.json을 바꾸지 않았습니다.'); process.exit(1); }
 
-writeFileSync('data.json', JSON.stringify({ week: body.results[0].week_start, topics }, null, 1) + '\n');
+// 엔화 환율(유럽중앙은행 기준). 못 받으면 지난 환율을 씁니다. 화면에서도 열 때마다 새로 받습니다.
+let rate = JSON.parse(readFileSync('data.json', 'utf8')).rate;
+try {
+  const r = await (await fetch('https://api.frankfurter.dev/v1/latest?base=JPY&symbols=KRW,USD', { signal: AbortSignal.timeout(10000) })).json();
+  if (r.rates.KRW > 0 && r.rates.USD > 0) rate = { date: r.date, krw: r.rates.KRW, usd: r.rates.USD };
+} catch { console.warn('환율을 못 받아 지난 값을 씁니다.'); }
+
+writeFileSync('data.json', JSON.stringify({ week: body.results[0].week_start, rate, topics }, null, 1) + '\n');
 console.log(`질문 ${topics.length}개를 data.json에 저장했습니다.`);
 if (unnamed.size) console.log('names.json에 한국어 이름을 추가하면 좋은 제품:\n' + [...unnamed].join('\n'));
 await import('./build.mjs');

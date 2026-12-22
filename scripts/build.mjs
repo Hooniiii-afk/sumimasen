@@ -3,32 +3,90 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const SITE = 'https://hooniiii-afk.github.io/sumimasen/';
-const { week, topics } = JSON.parse(readFileSync('data.json', 'utf8'));
-const [y, m, d] = week.split('-').map(Number);
+const { week, rate, topics } = JSON.parse(readFileSync('data.json', 'utf8'));
+const day = w => { const [y, m, d] = w.split('-').map(Number); return `${y}년 ${m}월 ${d}일`; };
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const groups = [...new Set(topics.map(t => t.group))];
+const out = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`;
+const jaPage = t => `https://www.genrank.com/ja-jp/q/${t.slug}`;
+const koPage = t => `https://www.genrank.com/ko-kr/c/${t.korea.key}`;
+const search = name => `https://search.naver.com/search.naver?query=${encodeURIComponent(name + ' 가격')}`;
 
-const pick = (p, i, total) => `
+// 한국판과 맞춰 볼 수 있는 종류만 셉니다.
+const both = t => t.items.filter(p => p.korea);
+const compared = topics.filter(t => t.korea && t.items.length);
+const sum = { all: compared.reduce((s, t) => s + t.items.length, 0), both: compared.reduce((s, t) => s + both(t).length, 0) };
+
+function finding(t) {
+  const n = t.items.length, k = both(t).length;
+  if (!n) return '';
+  if (!t.korea) return '한국판에는 이 종류의 순위가 없어서 맞춰 보지 못했어요.';
+  if (!k) return `일본 AI가 추천한 ${n}개 중 한국 AI 순위에도 있는 건 하나도 없어요. 일본에 간 김에 볼 만해요.`;
+  if (k === n) return `일본 AI가 추천한 ${n}개가 모두 한국 AI 순위에도 있어요. 사기 전에 한국 가격부터 보세요.`;
+  return `일본 AI가 추천한 ${n}개 중 ${k}개는 한국 AI 순위에도 있어요. 그건 한국 가격부터 보세요.`;
+}
+
+const pick = (p, t) => `
     <li>
-      <span class="rank">${i + 1}</span>
       <div>
         ${p.ko ? `<span class="ko">${esc(p.ko)}</span><span class="ja" lang="ja">${esc(p.ja)}</span>` : `<span class="ko" lang="ja">${esc(p.ja)}</span>`}
-        <span class="by">AI ${total}곳 중 ${p.n}곳이 추천</span>${p.kr ? '\n        <span class="kr">한국 브랜드예요. 한국 가격과 비교해 보세요.</span>' : ''}
+        <span class="by">일본 AI ${t.total}곳 중 ${p.n}곳이 추천</span>${p.korea ? `
+        <span class="kr">한국판 ${p.korea.in ? esc(p.korea.in) + ' ' : ''}${p.korea.rank}위${p.korea.near ? '에 같은 브랜드' : ''} <q>${esc(p.korea.name)}</q></span>` : ''}${p.kr ? '\n        <span class="kr">한국 브랜드예요.</span>' : ''}${p.korea || p.kr ? `
+        ${out(search(p.ko), '한국 가격 찾아보기').replace('<a', '<a class="find"')}` : ''}
       </div>
-      <button class="add" data-ja="${esc(p.ja)}"${p.ko ? ` data-ko="${esc(p.ko)}"` : ''} aria-label="${esc(p.ko ?? p.ja)} 담기" disabled>담기</button>
+      <button class="add" data-ja="${esc(p.ja)}"${p.ko ? ` data-ko="${esc(p.ko)}"` : ''}${t.alcohol ? ' data-alcohol="1"' : ''} aria-label="${esc(p.ko ?? p.ja)} 담기" disabled>담기</button>
     </li>`;
+const list = (title, items, t) => items.length ? `
+  <h2 class="part">${title}</h2>
+  <ul class="picks">${items.map(p => pick(p, t)).join('')}
+  </ul>` : '';
 
-function page(topic, home) {
-  const root = home ? '' : '../../';
-  const path = home ? '' : `q/${topic.id}/`;
+function topicMain(t, link) {
+  const korean = p => p.korea || p.kr;
+  return `<p class="crumb"><a href="../../">스미마셍</a></p>
+  <nav class="tabs" aria-label="종류">
+    ${groups.map(g => link(topics.find(x => x.group === g), g, g === t.group)).join('\n    ')}
+  </nav>
+  <nav class="needs" aria-label="찾는 것">
+    ${topics.filter(x => x.group === t.group).map(x => link(x, x.label, x === t)).join('\n    ')}
+  </nav>
+  <h1 class="title">일본에서 살 ${esc(t.label)}</h1>
+  ${t.items.length ? `<p class="finding">${finding(t)}</p>` : '<p class="notice">이번 측정에는 추천 결과가 없어요. 다른 상황을 골라 보세요.</p>'}
+  <p class="src">출처: ${out(jaPage(t), 'GenRank.com 일본판')}, ${day(week)} 주 측정${t.korea ? `<br>비교: ${out(koPage(t), `GenRank.com 한국판 ${esc(t.korea.name)}`)}, ${day(t.korea.week)} 주 측정` : ''}</p>${t.tip ? `\n  <p class="tip">${esc(t.tip)}</p>` : ''}
+  <p class="notice" id="notice" role="status" hidden></p>
+  <noscript><p class="notice">자바스크립트를 켜면 제품을 담아 가격을 비교하고 직원에게 보여줄 수 있어요.</p><style>.add,.bar{display:none}</style></noscript>${t.korea
+    ? list('일본에서만 추천하는 것', t.items.filter(p => !korean(p)), t) + list('한국에서도 살 수 있는지 볼 것', t.items.filter(korean), t)
+    : list('일본 AI가 추천한 것', t.items, t)}`;
+}
+
+function homeMain() {
+  const row = t => {
+    const k = both(t).length, n = t.items.length;
+    return `
+    <li><a href="q/${t.id}/"><span class="what">${esc(t.label)}</span><span class="dots" aria-hidden="true">${t.items.map((_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join('')}</span><span class="many">${k ? `${n}개 중 ${k}개` : '없음'}</span></a></li>`;
+  };
+  const rows = [...compared].sort((a, b) => both(b).length / b.items.length - both(a).length / a.items.length);
+  const rest = topics.filter(t => !compared.includes(t));
+  return `<h1 class="hero">일본에서 사려던 그거,<br><mark>한국에도 있어요</mark></h1>
+  <p class="lead">일본 AI가 추천한 ${sum.all}개를 한국 AI 순위와 맞춰 보니 <b>${sum.both}개가 한국에도</b> 있었어요(같은 브랜드 포함). 살 것만 골라 담고, 매장 직원에게는 일본어로 보여주세요.</p>
+  <p class="notice" id="notice" role="status" hidden></p>
+  <h2 class="part">뭘 사려고 하세요?</h2>
+  <p class="src">노란 칸은 한국 AI 순위에도 있는 것이에요.</p>
+  <ul class="rows">${rows.map(row).join('')}
+  </ul>${rest.length ? `
+  <p class="src">한국판 순위가 없어 비교하지 못한 것: ${rest.map(t => `<a href="q/${t.id}/">${esc(t.label)}</a>`).join(', ')}</p>` : ''}
+  <p class="src">출처: ${out('https://www.genrank.com/ja-jp', 'GenRank.com 일본판')} ${day(week)} 주, ${out('https://www.genrank.com/ko-kr', '한국판')} ${day(compared[0]?.korea.week ?? week)} 주 측정</p>`;
+}
+
+function page(topic) {
+  const root = topic ? '../../' : '';
+  const path = topic ? `q/${topic.id}/` : '';
   const link = (t, text, on) => `<a href="${root}q/${t.id}/"${on ? ' aria-current="true"' : ''}>${esc(text)}</a>`;
-  const names = topic.items.slice(0, 3).map(p => p.ko ?? p.ja).join(', ');
-  const title = home ? '스미마셍 | 일본에서 뭘 살지, 현지 AI 추천으로 담기' : `일본에서 살 ${topic.label} 추천 | 스미마셍`;
-  const about = home
-    ? '화장품, 선물, 간식, 필기구까지. 일본어로 물었을 때 AI들이 추천한 제품을 담고, 매장 직원에게 일본어로 보여주세요.'
-    : `일본어로 물었을 때 AI들이 추천한 ${topic.label}${names && `: ${names} 등`}. 담아서 매장 직원에게 일본어로 보여주세요.`;
-  const image = `${SITE}og/${home ? 'home' : topic.id}.png`;
-  const [heroTag, titleTag] = home ? ['h1', 'h2'] : ['p', 'h1'];
+  const title = topic ? `일본에서 살 ${topic.label}, 한국에도 있을까? | 스미마셍` : '스미마셍 | 일본에서 사려던 그거, 한국에도 있어요';
+  const about = topic
+    ? `${finding(topic)} ${topic.items.slice(0, 3).map(p => p.ko ?? p.ja).join(', ')} 등을 담아 가격을 비교해 보세요.`.trim()
+    : `일본 AI가 추천한 ${sum.all}개 중 ${sum.both}개는 한국 AI 순위에도 있어요. 일본에서 살 것만 골라 담고, 엔화 가격을 한국 가격과 비교하세요.`;
+  const image = `${SITE}og/${topic?.id ?? 'home'}.png`;
 
   return `<!DOCTYPE html>
 <html lang="ko">
@@ -51,27 +109,23 @@ function page(topic, home) {
 <link rel="icon" href="${root}icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${root}style.css">
 </head>
-<body data-week="${esc(week)}">
+<body data-week="${esc(week)}" data-rate="${esc(JSON.stringify(rate))}">
 <main>
-  <${heroTag} class="hero">일본에선 뭘 사지?<br><mark>현지 AI 추천</mark>으로 담기</${heroTag}>
-  <p class="lead">담은 제품은 매장 직원에게 일본어로 보여줄 수 있어요.</p>
-  <nav class="tabs" aria-label="종류">
-    ${groups.map(g => link(topics.find(t => t.group === g), g, g === topic.group)).join('\n    ')}
-  </nav>
-  <nav class="needs" aria-label="찾는 것">
-    ${topics.filter(t => t.group === topic.group).map(t => link(t, t.label, t === topic)).join('\n    ')}
-  </nav>
-  <${titleTag} class="title">일본 AI가 추천한 ${esc(topic.label)}</${titleTag}>
-  <p class="src">출처: <a href="https://www.genrank.com/ja-jp/q/${esc(topic.slug)}" target="_blank" rel="noopener">GenRank.com</a>, ${y}년 ${m}월 ${d}일 주 측정</p>${topic.tip ? `\n  <p class="tip">${esc(topic.tip)}</p>` : ''}
-  <p class="notice" id="notice" role="status" hidden></p>
-  <noscript><p class="notice">자바스크립트를 켜면 제품을 담아 직원에게 보여줄 수 있어요.</p><style>.add,.bar{display:none}</style></noscript>
-  ${topic.items.length ? `<ol class="picks">${topic.items.map((p, i) => pick(p, i, topic.total)).join('')}
-  </ol>` : '<p class="notice">이번 측정에는 추천 결과가 없어요. 다른 상황을 골라 보세요.</p>'}
+  ${topic ? topicMain(topic, link) : homeMain()}
 </main>
 <footer>
-  <p>일본어로 질문했을 때 여러 AI가 함께 추천한 순서예요. 데이터는 <a href="https://www.genrank.com/ja-jp" target="_blank" rel="noopener">GenRank.com 일본판</a>에서 가져와요.</p>
+  <p>일본어와 한국어로 각각 질문했을 때 AI들이 추천한 제품을 맞춰 봤어요. 한국판은 종류마다 500위까지 보고, 순위에 있다고 해서 꼭 한국 매장에서 파는 것은 아니에요. 데이터 출처: ${out('https://www.genrank.com', 'GenRank.com')}</p>
 </footer>
-<div class="bar"><button id="open" disabled>담기 기능을 불러오는 중이에요</button></div>
+<div class="bar"><div><button id="calc" disabled>가격 비교</button><button id="open" disabled>담기 기능을 불러오는 중이에요</button></div></div>
+<dialog id="sum" aria-label="가격 비교">
+  <div class="show">
+    <div class="top"><h2>가격 비교</h2><button id="sumclose">닫기</button></div>
+    <p class="src" id="ratenote"></p>
+    <ul id="lines"></ul>
+    <div class="total" id="total" role="status"></div>
+    <p class="src">면세 한도는 ${out('https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=829&mi=2842', '관세청 기준')}이에요. 술은 700ml 병으로 계산하고, 여기 담지 않은 해외 구매도 한도에 들어가요.</p>
+  </div>
+</dialog>
 <dialog id="dlg" aria-label="직원에게 보여주는 화면">
   <div class="show">
     <div class="top"><span id="count"></span><button id="close">닫기</button></div>
@@ -90,10 +144,10 @@ function page(topic, home) {
 `;
 }
 
-writeFileSync('index.html', page(topics[0], true));
+writeFileSync('index.html', page());
 for (const t of topics) {
   mkdirSync(`q/${t.id}`, { recursive: true });
-  writeFileSync(`q/${t.id}/index.html`, page(t, false));
+  writeFileSync(`q/${t.id}/index.html`, page(t));
 }
 const urls = ['', ...topics.map(t => `q/${t.id}/`)];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

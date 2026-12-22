@@ -5,7 +5,7 @@ import html, json, os
 from playwright.sync_api import sync_playwright
 
 topics = json.load(open('questions.json', encoding='utf-8'))
-cards = [('home', '일본에선 뭘 사지?', '現地のAIに聞きました')] + [(t['id'], t['label'], 'はありますか？') for t in topics]
+cards = [('home', '그거, 한국에도 있어요', '日本で買う前に')] + [(t['id'], t['label'], 'はありますか？') for t in topics]
 PAGE = '''<!DOCTYPE html><meta charset=utf-8><style>
 body{margin:0;width:1200px;height:630px;display:flex;flex-direction:column;background:#ffe14a;color:#1c2340;font-family:"Pretendard","Malgun Gothic",sans-serif;word-break:keep-all}
 main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 80px}
@@ -14,7 +14,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 
 footer{background:#1c2340;color:#fff;padding:26px 80px;font-size:34px;display:flex;justify-content:space-between}
 b{color:#ffe14a}
 </style><main><div class=ja>すみません、</div><div class=big>%s</div><div class=ja>%s</div></main>
-<footer><span>일본 AI가 추천한 제품을 담아 직원에게 보여주세요</span><b>스미마셍</b></footer>'''
+<footer><span>일본에서 살 것과 한국에도 있는 것을 가려 드려요</span><b>스미마셍</b></footer>'''
 
 os.makedirs('og', exist_ok=True)
 with sync_playwright() as pw:

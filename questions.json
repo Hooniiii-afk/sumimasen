@@ -5,7 +5,7 @@
  {"id":"budget-cosmetics","slug":"beauty-best-budget-cosmetics","group":"화장품","label":"저렴하고 좋은 브랜드"},
  {"id":"gift-sweets","slug":"food-souvenirs-best-gift-sweets","group":"선물","label":"나눠 줄 과자"},
  {"id":"chocolate","slug":"chocolates-gifting-ja","group":"선물","label":"초콜릿"},
- {"id":"whisky","slug":"food-spirits-best-gift-ja","group":"선물","label":"위스키","tip":"술은 합쳐서 2L, 400달러 이하까지만 면세예요. 출국 전에 관세청 기준을 한 번 더 확인하세요."},
+ {"id":"whisky","slug":"food-spirits-best-gift-ja","group":"선물","label":"위스키","tip":"술은 합쳐서 2L 이하, 400달러 이하까지 면세예요.","alcohol":true},
  {"id":"gummy","slug":"gummy-candies-ja","group":"간식","label":"젤리"},
  {"id":"rice-cracker","slug":"food-snacks-best-rice-crackers","group":"간식","label":"쌀과자"},
  {"id":"sweet-bread","slug":"food-bread-best-sweet-buns","group":"간식","label":"편의점 빵","tip":"유통기한이 짧으니 일본에서 바로 드세요."},
