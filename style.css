@@ -37,13 +37,13 @@ h1{font-size:40px;line-height:1.22;letter-spacing:-.045em;font-weight:780;text-w
 .chip.stop{background:var(--warn-soft);color:var(--warn)}
 .chip.bad{background:var(--bad-soft);color:var(--bad)}
 .chip.ai{background:var(--blue-soft);color:var(--blue)}
-.main:is(a){display:inline-flex;align-items:center;min-height:52px;margin-top:28px;padding:0 28px;border-radius:999px;background:var(--blue);color:#fff;font-size:17px;font-weight:650;text-decoration:none}
 .sheet{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 26px;box-shadow:var(--shadow);min-width:0}
 
 /* 첫 화면 */
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,380px);gap:56px;align-items:center;padding:52px 0 84px}
-.hero h1{font-size:68px;line-height:1.1;letter-spacing:-.055em;font-weight:800}
-.hero .lead{margin-top:22px;max-width:27em}
+.hero h1{font-size:60px;line-height:1.12;letter-spacing:-.055em;font-weight:800}
+.hero h1 em{display:inline-block}
+.hero .lead{margin-top:18px;font-size:19px;max-width:27em}
 .printer{position:relative;padding-top:30px}
 .slot{position:absolute;z-index:2;top:0;left:-18px;right:-18px;height:44px;border-radius:16px;background:#26272b;box-shadow:0 14px 26px -10px rgba(20,30,55,.45)}
 .slot::before{content:"";position:absolute;left:14px;right:14px;bottom:8px;height:6px;border-radius:9px;background:#08080a}
@@ -79,8 +79,8 @@ h1{font-size:40px;line-height:1.22;letter-spacing:-.045em;font-weight:780;text-w
 .bento{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
 .bento .src{margin-top:0}
 .rows{margin:8px 0 14px}
-.rows a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px) 74px;gap:16px;align-items:center;min-height:56px;text-decoration:none;border-bottom:1px solid var(--line)}
-.rows a:hover .what{color:var(--blue)}
+.rows .go{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px) 74px;gap:16px;align-items:center;min-height:48px;text-decoration:none}
+.rows .go:hover .what{color:var(--blue)}
 .what{font-weight:650;font-size:17px;letter-spacing:-.025em}
 .many{font-size:14px;color:var(--ink-3);text-align:right}
 .blocks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
@@ -95,6 +95,32 @@ h1{font-size:40px;line-height:1.22;letter-spacing:-.045em;font-weight:780;text-w
 .huge{font-size:88px;font-weight:800;letter-spacing:-.06em;line-height:1}
 .huge small{font-size:27px;letter-spacing:-.03em;margin-left:6px}
 .arrow{display:flex;gap:8px;margin-top:auto;padding-top:14px}
+
+.sec b{color:var(--blue);font-weight:inherit}
+.hero .needs{padding:24px 0 0}
+.saved{margin-top:22px}
+.saved h2{font-size:18px}
+#savedlist{margin-top:8px}
+#savedlist li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 14px;padding:6px 0;font-size:15px}
+#savedlist li+li{border-top:1.5px dashed #d3d9e3}
+#savedlist a,#savedlist b{font-weight:650;padding:8px 0}
+#savedlist span{color:var(--ink-3);font-size:14px}
+.found a{display:inline-block;padding:3px 0;font-size:13.5px;color:var(--ink-3);text-underline-offset:3px}
+.kv a{text-underline-offset:3px}
+.rows li{border-bottom:1px solid var(--line);padding-bottom:8px}
+.from{font-size:13.5px;color:var(--ink-3)}
+.from a{display:inline-block;padding:5px 0;text-underline-offset:3px}
+.by a,.kr a{display:inline-block;padding:2px 0;text-decoration-color:rgba(20,30,55,.25);text-underline-offset:3px}
+.moves{margin:8px 0 4px}
+.moves li{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;border-top:1px solid rgba(255,255,255,.28)}
+.moves a{padding:11px 0;text-decoration:none}
+.moves a:hover{text-decoration:underline}
+.moves a+a{white-space:nowrap;font-weight:500}
+.moves b{font-size:18px;font-weight:750}
+.moves i{display:inline-block;width:7px;height:7px;margin:0 9px 2px 5px;border:solid;border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
+.small{font-size:13.5px;margin-top:auto}
+#sum .notice{margin-top:4px;color:var(--warn)}
+#retry{min-height:44px;padding:0 14px;font-size:14px}
 
 /* 상황별 화면 */
 .needs{display:flex;flex-wrap:wrap;gap:8px;padding:28px 0 26px}
@@ -173,12 +199,11 @@ dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;
   .tabs{width:100%;background:#e9eef5;border-radius:12px;padding:3px}
   .tabs a{flex:1;padding:0 4px}
   .tabs a[aria-current]{background:#fff;box-shadow:0 1px 4px rgba(20,30,55,.12)}
-  h1{font-size:29px}.hero h1{font-size:44px}.lead,.hero .lead{font-size:16.5px}.hero .lead{margin-top:16px}
-  .main:is(a){margin-top:22px}
+  h1{font-size:29px}.hero h1{font-size:37px;letter-spacing:-.06em}.lead,.hero .lead{font-size:16.5px}.hero .lead{margin-top:10px}.hero .needs{padding-top:16px}
   .hero{padding-top:26px}
   .sec{font-size:28px}
   .sheet{padding:18px;border-radius:18px}
-  .rows a{grid-template-columns:minmax(0,1fr) 92px 66px;gap:10px}
+  .rows .go{grid-template-columns:minmax(0,1fr) 92px 66px;gap:10px}
   .what{font-size:16px}.blocks{gap:3px}.blocks i{border-radius:4px}
   .needs{padding:20px 0 22px;gap:6px}.needs a{padding:0 14px}
   .huge{font-size:72px}.tile{padding:24px}

@@ -16,7 +16,8 @@
    "korea": {
     "key": "products-beauty-suncare",
     "name": "선케어 및 자외선 차단제",
-    "week": "2026-12-20"
+    "week": "2026-12-20",
+    "before": "2026-12-13"
    },
    "items": [
     {
@@ -40,6 +41,7 @@
      "n": 3,
      "korea": {
       "rank": 31,
+      "prev": 26,
       "name": "아넷사 퍼펙트 UV 선스크린 스킨케어 밀크",
       "near": true
      }
@@ -66,7 +68,8 @@
    "korea": {
     "key": "products-beauty-masks",
     "name": "마스크팩",
-    "week": "2026-12-20"
+    "week": "2026-12-20",
+    "before": "2026-12-13"
    },
    "items": [
     {
@@ -81,6 +84,7 @@
      "n": 2,
      "korea": {
       "rank": 3,
+      "prev": 3,
       "name": "이니스프리 수퍼 화산송이 모공 마스크"
      }
     },
@@ -91,6 +95,7 @@
      "n": 2,
      "korea": {
       "rank": 3,
+      "prev": 3,
       "name": "이니스프리 수퍼 화산송이 모공 마스크",
       "near": true
      }
@@ -121,7 +126,8 @@
    "korea": {
     "key": "products-beauty-eye-makeup",
     "name": "아이 메이크업",
-    "week": "2026-12-20"
+    "week": "2026-12-20",
+    "before": "2026-12-13"
    },
    "items": [
     {
@@ -145,6 +151,7 @@
      "n": 3,
      "korea": {
       "rank": 42,
+      "prev": 54,
       "name": "캔메이크 크리미 터치 라이너"
      }
     },
@@ -169,7 +176,8 @@
    "korea": {
     "key": "products-beauty",
     "name": "뷰티 및 퍼스널케어",
-    "week": "2026-12-20"
+    "week": "2026-12-20",
+    "before": "2026-12-13"
    },
    "items": [
     {
@@ -178,8 +186,10 @@
      "n": 6,
      "korea": {
       "rank": 42,
+      "prev": 54,
       "name": "캔메이크 크리미 터치 라이너",
       "in": "아이 메이크업",
+      "key": "products-beauty-eye-makeup",
       "near": true
      }
     },
@@ -194,8 +204,10 @@
      "n": 6,
      "korea": {
       "rank": 90,
+      "prev": 112,
       "name": "케이트 핏 레어 젤 펜슬 N 워터프루프 아이라이너",
       "in": "아이 메이크업",
+      "key": "products-beauty-eye-makeup",
       "near": true
      }
     },
@@ -216,6 +228,7 @@
      "n": 3,
      "korea": {
       "rank": 4,
+      "prev": 4,
       "name": "Romand"
      }
     }
@@ -269,7 +282,8 @@
    "korea": {
     "key": "products-food-chocolate",
     "name": "초콜릿 및 캔디",
-    "week": "2026-12-20"
+    "week": "2026-12-20",
+    "before": "2026-12-13"
    },
    "items": [
     {
@@ -278,6 +292,7 @@
      "n": 6,
      "korea": {
       "rank": 1,
+      "prev": 1,
       "name": "Godiva"
      }
     },
@@ -287,6 +302,7 @@
      "n": 3,
      "korea": {
       "rank": 6,
+      "prev": 8,
       "name": "피에르 마르콜리니"
      }
     },
@@ -296,6 +312,7 @@
      "n": 3,
      "korea": {
       "rank": 7,
+      "prev": 6,
       "name": "La Maison du Chocolat"
      }
     },
@@ -305,6 +322,7 @@
      "n": 3,
      "korea": {
       "rank": 3,
+      "prev": 2,
       "name": "린트"
      }
     },
@@ -314,6 +332,7 @@
      "n": 2,
      "korea": {
       "rank": 17,
+      "prev": 13,
       "name": "로이스"
      }
     },
@@ -335,7 +354,8 @@
    "korea": {
     "key": "products-food-spirits",
     "name": "위스키 및 증류주",
-    "week": "2026-12-20"
+    "week": "2026-12-20",
+    "before": "2026-12-13"
    },
    "items": [
     {
@@ -344,6 +364,7 @@
      "n": 4,
      "korea": {
       "rank": 3,
+      "prev": 2,
       "name": "글렌피딕 12년"
      }
     },
@@ -353,6 +374,7 @@
      "n": 4,
      "korea": {
       "rank": 270,
+      "prev": 251,
       "name": "산토리 치타"
      }
     },
@@ -362,6 +384,7 @@
      "n": 3,
      "korea": {
       "rank": 17,
+      "prev": 17,
       "name": "글렌리벳 12년"
      }
     },
@@ -371,6 +394,7 @@
      "n": 3,
      "korea": {
       "rank": 28,
+      "prev": 25,
       "name": "히비키 하모니"
      }
     },
@@ -380,6 +404,7 @@
      "n": 2,
      "korea": {
       "rank": 4,
+      "prev": 4,
       "name": "메이커스 마크"
      }
     },
@@ -389,6 +414,7 @@
      "n": 2,
      "korea": {
       "rank": 32,
+      "prev": 31,
       "name": "맥켈란 12년 더블캐스크"
      }
     }
@@ -403,7 +429,8 @@
    "korea": {
     "key": "products-food-chocolate",
     "name": "초콜릿 및 캔디",
-    "week": "2026-12-20"
+    "week": "2026-12-20",
+    "before": "2026-12-13"
    },
    "items": [
     {
@@ -412,6 +439,7 @@
      "n": 6,
      "korea": {
       "rank": 280,
+      "prev": 285,
       "name": "메이지 과즙구미"
      }
     },
@@ -431,6 +459,7 @@
      "n": 3,
      "korea": {
       "rank": 18,
+      "prev": 19,
       "name": "코로로 젤리"
      }
     },
@@ -455,7 +484,8 @@
    "korea": {
     "key": "products-food-snacks",
     "name": "스낵 및 과자",
-    "week": "2026-12-20"
+    "week": "2026-12-20",
+    "before": "2026-12-13"
    },
    "items": [
     {
@@ -484,6 +514,7 @@
      "n": 2,
      "korea": {
       "rank": 233,
+      "prev": 222,
       "name": "카메다 카키노타네"
      }
     },
@@ -493,6 +524,7 @@
      "n": 2,
      "korea": {
       "rank": 464,
+      "prev": 459,
       "name": "해피턴"
      }
     }
@@ -547,7 +579,8 @@
    "korea": {
     "key": "products-office-pens",
     "name": "펜 및 필기구",
-    "week": "2026-12-20"
+    "week": "2026-12-20",
+    "before": "2026-12-13"
    },
    "items": [
     {
@@ -556,6 +589,7 @@
      "n": 6,
      "korea": {
       "rank": 2,
+      "prev": 2,
       "name": "Jetstream"
      }
     },
@@ -565,6 +599,7 @@
      "n": 6,
      "korea": {
       "rank": 181,
+      "prev": 175,
       "name": "펜텔 에너겔 슬림 0.5mm",
       "near": true
      }
@@ -580,6 +615,7 @@
      "n": 2,
      "korea": {
       "rank": 10,
+      "prev": 19,
       "name": "사라사 클립 0.5mm"
      }
     },
@@ -589,6 +625,7 @@
      "n": 1,
      "korea": {
       "rank": 81,
+      "prev": 76,
       "name": "제트스트림 프라임"
      }
     },
@@ -608,7 +645,8 @@
    "korea": {
     "key": "products-office-pens",
     "name": "펜 및 필기구",
-    "week": "2026-12-20"
+    "week": "2026-12-20",
+    "before": "2026-12-13"
    },
    "items": [
     {
@@ -617,6 +655,7 @@
      "n": 4,
      "korea": {
       "rank": 176,
+      "prev": 162,
       "name": "미쓰비시 쿠루토가 메탈"
      }
     },
@@ -626,6 +665,7 @@
      "n": 4,
      "korea": {
       "rank": 23,
+      "prev": 24,
       "name": "펜텔 오렌즈네로"
      }
     },
@@ -635,6 +675,7 @@
      "n": 4,
      "korea": {
       "rank": 7,
+      "prev": 7,
       "name": "파이롯트 S20"
      }
     },
@@ -644,6 +685,7 @@
      "n": 2,
      "korea": {
       "rank": 6,
+      "prev": 5,
       "name": "펜텔 스매쉬"
      }
     },
@@ -653,6 +695,7 @@
      "n": 2,
      "korea": {
       "rank": 83,
+      "prev": null,
       "name": "닥터그립"
      }
     },

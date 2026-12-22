@@ -9,7 +9,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const groups = [...new Set(topics.map(t => t.group))];
 const out = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`;
 const jaPage = t => `https://www.genrank.com/ja-jp/q/${t.slug}`;
-const koPage = t => `https://www.genrank.com/ko-kr/c/${t.korea.key}`;
+const koPage = (t, p) => `https://www.genrank.com/ko-kr/c/${p?.korea?.key ?? t.korea.key}`;
 const search = name => `https://search.naver.com/search.naver?query=${encodeURIComponent(name + ' 가격')}`;
 
 // 한국판과 맞춰 볼 수 있는 종류만 셉니다.
@@ -30,12 +30,21 @@ const chip = (text, kind) => `<span class="chip ${kind}">${esc(text)}</span>`;
 const bars = code => `<div class="bars" aria-hidden="true">${[...(code + code)].map(c => `<i style="flex:${1 + (c.charCodeAt(0) * 7) % 3}"></i><i style="flex:${1 + c.charCodeAt(0) % 2}"></i>`).join('')}</div>`;
 const stamp = (top, big, id = '') => `<svg class="stamp"${id && ` id="${id}"`} viewBox="0 0 100 100" role="img" aria-label="${top} ${big} 도장"><g fill="none" stroke="currentColor"><circle cx="50" cy="50" r="46" stroke-width="4"/><circle cx="50" cy="50" r="39" stroke-width="1.5"/></g><g fill="currentColor" text-anchor="middle" font-weight="800"><text x="50" y="42" font-size="17">${top}</text><text x="50" y="70" font-size="27">${big}</text></g></svg>`;
 
+// 지난주 한국판과 견준 움직임. prev가 null이면 지난주에는 순위에 없던 제품입니다.
+function moved(k) {
+  if (!k || k.prev === undefined) return '';
+  if (k.prev === null) return '이번 주에 새로 들어옴';
+  const d = k.prev - k.rank;
+  return d ? `지난주 ${k.prev}위에서 ${Math.abs(d)}계단 ${d > 0 ? '오름' : '내림'}` : '지난주와 같음';
+}
+
 const pick = (p, t) => `
     <li>
       <div>
         ${p.ko ? `<span class="ko">${esc(p.ko)}</span><span class="ja" lang="ja">${esc(p.ja)}</span>` : `<span class="ko" lang="ja">${esc(p.ja)}</span>`}
-        <span class="by">일본 AI ${t.total}곳 중 ${p.n}곳이 추천</span>${p.korea ? `
-        <span class="kr">한국판 ${p.korea.in ? esc(p.korea.in) + ' ' : ''}${p.korea.rank}위${p.korea.near ? '에 같은 브랜드' : ''} <q>${esc(p.korea.name)}</q></span>` : ''}${p.kr ? '\n        <span class="kr">한국 브랜드예요.</span>' : ''}${p.korea || p.kr ? `
+        <span class="by">${out(jaPage(t), `일본 AI ${t.total}곳 중 ${p.n}곳이 추천`)}</span>${p.korea ? `
+        <span class="kr">${out(koPage(t, p), `한국판 ${p.korea.in ? esc(p.korea.in) + ' ' : ''}${p.korea.rank}위${p.korea.near ? '에 같은 브랜드' : ''} <q>${esc(p.korea.name)}</q>`)}</span>${moved(p.korea) && `
+        <span class="by">${moved(p.korea)}</span>`}` : ''}${p.kr ? '\n        <span class="kr">한국 브랜드예요.</span>' : ''}${p.korea || p.kr ? `
         ${out(search(p.ko), '한국 가격 찾아보기').replace('<a', '<a class="find"')}` : ''}
       </div>
       <button class="add" data-ja="${esc(p.ja)}"${p.ko ? ` data-ko="${esc(p.ko)}"` : ''}${t.alcohol ? ' data-alcohol="1"' : ''} aria-label="${esc(p.ko ?? p.ja)} 담기" disabled>담기</button>
@@ -73,45 +82,60 @@ function samples() {
   return [...top, ...only];
 }
 
+// 이번 주 한국판에서 가장 많이 움직인 것 (순위 앞쪽의 한 계단이 더 크도록 비율로 견줍니다)
+function movers() {
+  const seen = new Set();
+  return compared.flatMap(t => t.items.map(p => ({ t, p, k: p.korea })))
+    .filter(x => x.k && !x.k.near && x.k.prev && x.k.prev !== x.k.rank)
+    .sort((a, b) => Math.abs(Math.log(b.k.prev / b.k.rank)) - Math.abs(Math.log(a.k.prev / a.k.rank)))
+    .filter(x => !seen.has(x.k.name) && seen.add(x.k.name)).slice(0, 4);
+}
+
 function homeMain() {
   const row = t => {
     const k = both(t).length, n = t.items.length;
     return `
-      <li><a href="q/${t.id}/"><span class="what">${esc(t.label)}</span><span class="blocks" aria-hidden="true">${t.items.map((_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join('')}</span><span class="many">${k ? `${n}개 중 ${k}개` : '없음'}</span></a></li>`;
+        <li><a class="go" href="q/${t.id}/"><span class="what">${esc(t.label)}</span><span class="blocks" aria-hidden="true">${t.items.map((_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join('')}</span><span class="many">${k ? `${n}개 중 ${k}개` : '없음'}</span></a>
+          <p class="from">출처: ${out(jaPage(t), '일본판 질문')}, ${out(koPage(t), '한국판 순위')}</p></li>`;
   };
   const rows = [...compared].sort((a, b) => both(b).length / b.items.length - both(a).length / a.items.length);
   const rest = topics.filter(t => !compared.includes(t));
   const koWeek = compared[0]?.korea.week ?? week;
+  const moves = movers();
   return `<section class="hero">
-    <div>
-      <h1>일본에서<br>사려던 그거,<br><em>한국에도 있어요</em></h1>
-      <p class="lead">일본 AI가 추천한 ${sum.all}개를 한국 AI 순위와 맞춰 보니 <b>${sum.both}개가 한국에도</b> 있었어요(같은 브랜드 포함). 살 것만 골라 담고, 매장 직원에게는 일본어로 보여주세요.</p>
+    <div class="intro">
+      <h1>일본에서 사려던 그거,<br><em>한국에도 있어요</em></h1>
+      <p class="lead">뭘 사려고 하세요? 누르면 한국에도 있는지 알려드려요.</p>
       <p class="notice" id="notice" role="status" hidden></p>
-      <a class="main" href="#pick">뭘 살지 골라 보기</a>
+      <nav class="needs" aria-label="살 것 고르기">
+        ${[...rows, ...rest].map(t => `<a href="q/${t.id}/">${esc(t.label)}</a>`).join('\n        ')}
+      </nav>
+      <div class="saved sheet" id="saved" hidden><h2>담아 둔 것 <span class="chip ai" id="savedweek">${day(koWeek)} 주</span></h2><ul id="savedlist"></ul></div>
     </div>
     <div class="printer"><div class="slot" aria-hidden="true"><i></i></div><div class="feed"><div class="paper-wrap"><div class="paper">
       <p class="ptitle">맞춰 본 영수증 ${chip('실제 순위', 'ai')}</p><hr>
-      <p class="kv"><span>일본판</span><span>${day(week)} 주</span></p>
-      <p class="kv"><span>한국판</span><span>${day(koWeek)} 주</span></p><hr>
+      <p class="kv"><span>${out('https://www.genrank.com/ja-jp', '일본판')}</span><span>${day(week)} 주</span></p>
+      <p class="kv"><span>${out('https://www.genrank.com/ko-kr', '한국판')}</span><span>${day(koWeek)} 주</span></p><hr>
       <ul class="found">${samples().map(({ t, p }) => `
-        <li><div><b>${esc(p.ko)}</b><span>${p.korea ? `한국판 ${esc(t.korea.name)} ${p.korea.rank}위` : `한국판 ${esc(t.korea.name)}에 없음`}</span></div>${p.korea ? chip('한국에도', 'stop') : chip('일본에서', 'ok')}</li>`).join('')}
+        <li><div><b>${esc(p.ko)}</b>${out(koPage(t, p), p.korea ? `한국판 ${esc(t.korea.name)} ${p.korea.rank}위` : `한국판 ${esc(t.korea.name)}에 없음`)}</div>${p.korea ? chip('한국에도', 'stop') : chip('일본에서', 'ok')}</li>`).join('')}
       </ul><hr>
       <div class="sign"><p>한국에도 있는 것<b>${sum.all}개 중 ${sum.both}개</b></p>${stamp('일단', '비교')}</div>${bars(week + koWeek)}
     </div></div></div></div>
   </section>
-  <section id="pick">
-    <h2 class="sec">뭘 사려고 하세요?</h2>
+  <section>
+    <h2 class="sec">일본 AI 추천 ${sum.all}개 중<br><b>${sum.both}개가 한국에도</b> 있었어요</h2>
     <div class="bento">
-      <div class="sheet"><p class="src">주황 칸은 한국 AI 순위에도 있는 것이에요.</p>
+      <div class="sheet"><p class="src">주황 칸은 한국 AI 순위에도 있는 것이에요(같은 브랜드 포함).</p>
       <ul class="rows">${rows.map(row).join('')}
       </ul>${rest.length ? `
       <p class="src">한국판 순위가 없어 비교하지 못한 것: ${rest.map(t => `<a href="q/${t.id}/">${esc(t.label)}</a>`).join(', ')}</p>` : ''}</div>
-      <div class="side">
-        <div class="tile blue"><p class="huge">${sum.both}<small>/ ${sum.all}</small></p><p>일본까지 가서 사려던 것 중 한국 AI도 추천하는 제품이나 브랜드예요.</p></div>
+      <div class="side">${moves.length ? `
+        <div class="tile blue"><h3>이번 주 한국에서<br>움직인 것</h3><ul class="moves">${moves.map(({ t, p, k }) => `
+          <li><a href="q/${t.id}/">${esc(p.ko)}</a>${out(koPage(t, p), `${k.prev}위<i></i><b>${k.rank}위</b>`)}</li>`).join('')}</ul>
+          <p class="small">매주 월요일에 바뀌어요. 순위를 누르면 GenRank.com 출처가 열려요. ${day(koWeek)} 주 측정</p></div>` : ''}
         <div class="tile dark"><h3>매장 가격을 넣으면<br>도장을 찍어 드려요</h3><p>오늘 환율로 한국 가격과 비교하고, 면세 한도까지 계산해요.</p><p class="arrow">${chip('일본이 쌈', 'ok')}${chip('한국이 쌈', 'bad')}</p></div>
       </div>
     </div>
-    <p class="src">출처: ${out('https://www.genrank.com/ja-jp', 'GenRank.com 일본판')} ${day(week)} 주, ${out('https://www.genrank.com/ko-kr', '한국판')} ${day(koWeek)} 주 측정</p>
   </section>`;
 }
 
@@ -147,7 +171,7 @@ function page(topic) {
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="${root}style.css">
 </head>
-<body data-week="${esc(week)}" data-rate="${esc(JSON.stringify(rate))}">
+<body data-week="${esc(week)}" data-koweek="${esc(compared[0]?.korea.week ?? '')}" data-rate="${esc(JSON.stringify(rate))}">
 <header class="top"><div class="wrap">
   <a class="logo" href="${topic ? root : './'}"><img src="${root}icon.svg" alt="" width="32" height="32"><span>스미<em>마셍</em></span></a>
   <nav class="tabs" aria-label="종류">
@@ -166,6 +190,7 @@ function page(topic) {
     <div class="paper-wrap"><div class="paper">
       <div class="ptitle"><h2>내 영수증</h2><button id="sumclose">닫기</button></div>
       <p class="src" id="ratenote"></p>
+      <p class="notice"><span id="ratestate" role="status" hidden></span> <button id="retry" hidden>다시 받기</button></p>
       <ul id="lines"></ul><hr>
       <div class="sign"><div id="total" role="status"></div>${stamp('', '', 'mark')}</div>
       ${bars(week)}
@@ -185,6 +210,7 @@ function page(topic) {
     <div class="nav"><button id="prev">이전</button><button id="drop">빼기</button><button id="next">다음</button></div>
   </div>
 </dialog>
+<script type="application/json" id="ranks">${JSON.stringify(Object.fromEntries(topics.flatMap(t => t.items.map(p => [p.ja, { id: t.id, rank: p.korea?.rank ?? null }])))).replace(/</g, '\\u003c')}</script>
 <script src="${root}app.js" onerror="const b=document.getElementById('open');b.textContent='담기를 못 불러왔어요. 새로고침';b.disabled=false;b.onclick=()=>location.reload()"></script>
 </body>
 </html>

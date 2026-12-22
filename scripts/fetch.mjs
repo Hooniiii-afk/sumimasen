@@ -35,7 +35,7 @@ for (const key of new Set(body.results.map(r => r.question.categories[0]))) {
     await wait(+(process.env.GENRANK_WAIT ?? 2100)); // 1분에 30건까지
     const page = await get(`/categories/${key}/rankings?language=ko&limit=100&offset=${offset}`);
     list.push(...page.rankings);
-    korea[key] = { key, name: page.category.name_ko, week: page.week_start, list };
+    korea[key] = { key, name: page.category.name_ko, week: page.week_start, before: page.previous_week, list };
     if (offset + 100 >= (page.total ?? 0)) break;
   }
   console.log(`한국판 ${korea[key].name}: ${list.length}개`);
@@ -51,7 +51,7 @@ function inKorea(ko, key) {
   // 같은 종류에서 먼저 찾고, 없으면 그 아래 종류에서 찾습니다.
   for (const kr of Object.values(korea).filter(k => k.key.startsWith(key)).sort((x, y) => x.key.length - y.key.length)) {
     const hit = kr.list.find(e => find.some(w => has(e.name, w)));
-    if (hit) return { rank: hit.rank, name: hit.name, ...(kr.key !== key && { in: kr.name }), ...((near || kr.key !== key) && { near: true }) };
+    if (hit) return { rank: hit.rank, ...(kr.before && { prev: hit.previous_rank }), name: hit.name, ...(kr.key !== key && { in: kr.name, key: kr.key }), ...((near || kr.key !== key) && { near: true }) };
   }
 }
 
@@ -78,7 +78,7 @@ const topics = questions.map(q => {
     .slice(0, 6)
     .map(({ ranks, ...p }) => ({ ...p, n: ranks.size, korea: p.ko && kr?.list.length ? inKorea(p.ko, kr.key) : undefined }));
   items.filter(p => !p.ko).forEach(p => unnamed.add(p.ja));
-  return { ...q, total: new Set(answers.map(a => a.model_id)).size, ...(kr?.list.length && { korea: { key: kr.key, name: kr.name, week: kr.week } }), items };
+  return { ...q, total: new Set(answers.map(a => a.model_id)).size, ...(kr?.list.length && { korea: { key: kr.key, name: kr.name, week: kr.week, before: kr.before } }), items };
 });
 if (topics.every(t => !t.items.length)) { console.error('받은 결과가 없어 data.json을 바꾸지 않았습니다.'); process.exit(1); }
 
