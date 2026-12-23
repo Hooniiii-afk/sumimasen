@@ -53,6 +53,7 @@
     $('scanlines').replaceChildren(...lines);
     $('scanacts').replaceChildren(...acts);
     $('scanlook').hidden = true; $('scanout').hidden = false;
+    $('scan').scrollTop = 0;
     mark.classList.remove('hit'); void mark.getBoundingClientRect(); mark.classList.add('hit');
     $('scantitle').focus();
     navigator.vibrate?.(60);
@@ -93,6 +94,7 @@
     stop();
     const mine = turn, live = () => mine === turn;
     $('scanout').hidden = true; $('scanlook').hidden = false; $('camwrap').hidden = false;
+    $('scan').scrollTop = 0;
     $('scannum').value = ''; $('scanbad').textContent = '';
     say('카메라를 켜는 중이에요.');
     try {
