@@ -168,6 +168,134 @@
    ]
   },
   {
+   "id": "toner-pad",
+   "slug": "toner-pads-ja",
+   "group": "화장품",
+   "label": "토너패드",
+   "tip": "100ml가 넘는 용기는 기내에 못 들고 타요. 위탁 수하물에 넣으세요.",
+   "total": 6,
+   "korea": {
+    "key": "products-beauty-toner",
+    "name": "토너 및 패드",
+    "week": "2026-12-20",
+    "before": "2026-12-13"
+   },
+   "items": [
+    {
+     "ja": "Torriden バランスフル CICA トナーパッド",
+     "ko": "토리든 밸런스풀 시카 토너패드",
+     "kr": true,
+     "n": 4,
+     "korea": {
+      "rank": 29,
+      "prev": 32,
+      "name": "밸런스풀 시카 토너 패드"
+     }
+    },
+    {
+     "ja": "VT COSMETICS シカマイルドトナーパッド",
+     "ko": "VT 시카 마일드 토너패드",
+     "kr": true,
+     "n": 3
+    },
+    {
+     "ja": "SKINFOOD キャロットカロテン",
+     "ko": "스킨푸드 캐롯 카로틴 패드",
+     "kr": true,
+     "n": 2,
+     "korea": {
+      "rank": 6,
+      "prev": 5,
+      "name": "스킨푸드 캐롯 카로틴 카밍 워터패드"
+     }
+    },
+    {
+     "ja": "メディキューブ ゼロ毛穴パッド2.0",
+     "ko": "메디큐브 제로 모공패드 2.0",
+     "kr": true,
+     "n": 2,
+     "korea": {
+      "rank": 8,
+      "prev": 8,
+      "name": "메디큐브 모공 패드 2.0"
+     }
+    },
+    {
+     "ja": "イリュン シカカーミングトナーパッド",
+     "ko": "일리윤 시카 카밍 토너패드",
+     "kr": true,
+     "n": 2,
+     "korea": {
+      "rank": 50,
+      "prev": 48,
+      "name": "일리윤 세라마이드 아토 속보습 스킨",
+      "near": true
+     }
+    },
+    {
+     "ja": "MEDIHEAL マデカッソシド トナーパッド",
+     "ko": "메디힐 마데카소사이드 패드",
+     "kr": true,
+     "n": 2,
+     "korea": {
+      "rank": 5,
+      "prev": 7,
+      "name": "메디힐 마데카소사이드 흔적 패드"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gel-nail",
+   "slug": "beauty-nails-best-gel-nails-ja",
+   "group": "화장품",
+   "label": "붙이는 젤네일",
+   "total": 5,
+   "korea": {
+    "key": "products-beauty-nails",
+    "name": "네일 케어",
+    "week": "2026-12-20",
+    "before": "2026-12-13"
+   },
+   "items": [
+    {
+     "ja": "ohora",
+     "ko": "오호라",
+     "kr": true,
+     "n": 5,
+     "korea": {
+      "rank": 3,
+      "prev": 3,
+      "name": "Ohora"
+     }
+    },
+    {
+     "ja": "ZINIPIN",
+     "ko": "지니핀",
+     "n": 2
+    },
+    {
+     "ja": "MISS MODA",
+     "ko": "미스모다",
+     "n": 1
+    },
+    {
+     "ja": "ÉDGEU",
+     "ko": "에지유",
+     "n": 1
+    },
+    {
+     "ja": "LYSD'OR",
+     "n": 1
+    },
+    {
+     "ja": "DANNI&TONI",
+     "ko": "대니앤토니",
+     "n": 1
+    }
+   ]
+  },
+  {
    "id": "budget-cosmetics",
    "slug": "beauty-best-budget-cosmetics",
    "group": "화장품",

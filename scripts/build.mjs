@@ -18,6 +18,15 @@ for (const t of topics) for (const p of t.items) {
   p.origin = origins.find(o => o.find.some(w => p.ja.toLowerCase().includes(w.toLowerCase())));
   p.from = p.origin?.country === '일본' ? undefined : p.origin;
 }
+
+// 바코드 번호와 제품을 잇습니다. 번호는 barcodes.json에 근거 주소와 함께 적어 둔 것만 씁니다.
+const codes = JSON.parse(readFileSync('barcodes.json', 'utf8')).map(({ find, ...c }) => {
+  const exact = c.code.length === 13;
+  const found = topics.flatMap(t => t.items.filter(p => p.ko && find.some(w => p.ja.toLowerCase().includes(w.toLowerCase()))).map(p => ({ t, p }))).slice(0, exact ? 1 : 3);
+  const origin = origins.find(o => o.find.some(w => find.some(f => f.toLowerCase().includes(w.toLowerCase()))));
+  return { ...c, ...(!c.country && !c.mixed && origin && { country: origin.country, from: origin.src }),
+    items: found.map(({ t, p }) => ({ ja: p.ja, ko: p.ko, n: p.n, total: t.total, jaUrl: jaPage(t), koUrl: t.korea && koPage(t, p), rank: p.korea?.rank ?? null, near: p.korea?.near, alcohol: t.alcohol })) };
+});
 const foreign = t => t.items.filter(p => p.from);
 
 // 한국판과 맞춰 볼 수 있는 종류만 셉니다.
@@ -38,6 +47,7 @@ function koreaToo(t) {
   return `일본 AI가 추천한 ${n}개 중 ${k}개는 한국 AI 순위에도 있어요. 그건 한국 가격부터 보세요.`;
 }
 
+const lens = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M8 8v8M12 8v8M16 8v8"/></svg>';
 const chip = (text, kind) => `<span class="chip ${kind}">${esc(text)}</span>`;
 const bars = code => `<div class="bars" aria-hidden="true">${[...(code + code)].map(c => `<i style="flex:${1 + (c.charCodeAt(0) * 7) % 3}"></i><i style="flex:${1 + c.charCodeAt(0) % 2}"></i>`).join('')}</div>`;
 const stamp = (top, big, id = '') => `<svg class="stamp"${id && ` id="${id}"`} viewBox="0 0 100 100" role="img" aria-label="${top} ${big} 도장"><g fill="none" stroke="currentColor"><circle cx="50" cy="50" r="46" stroke-width="4"/><circle cx="50" cy="50" r="39" stroke-width="1.5"/></g><g fill="currentColor" text-anchor="middle" font-weight="800"><text x="50" y="42" font-size="17">${top}</text><text x="50" y="70" font-size="27">${big}</text></g></svg>`;
@@ -76,8 +86,9 @@ function topicMain(t, link) {
   </nav>
   <h1>일본에서 살 ${esc(t.label)}</h1>
   ${t.items.length ? `<p class="lead">${finding(t)}</p>` : '<p class="notice">이번 측정에는 추천 결과가 없어요. 다른 상황을 골라 보세요.</p>'}${t.tip ? `\n  <p class="tip">${esc(t.tip)}</p>` : ''}
+  <button class="scanopen" disabled>${lens}손에 든 제품 바코드 비추기</button>
   <p class="notice" id="notice" role="status" hidden></p>
-  <noscript><p class="notice">자바스크립트를 켜면 제품을 담아 가격을 비교하고 직원에게 보여줄 수 있어요.</p><style>.add,.bar{display:none}</style></noscript>
+  <noscript><p class="notice">자바스크립트를 켜면 제품을 담아 가격을 비교하고 직원에게 보여줄 수 있어요.</p><style>.add,.bar,.scanopen{display:none}</style></noscript>
   <div class="cols">${t.korea
     ? list('일본에서 살 만한 것', chip('한국판에 없음', 'ok'), t.items.filter(p => !check(p)), t) + list('한국 가격부터 볼 것', chip('사기 전에', 'stop'), t.items.filter(check), t)
     : list('일본 AI가 추천', chip('비교 못 함', ''), t.items, t)}
@@ -116,12 +127,18 @@ function homeMain() {
   const koWeek = compared[0]?.korea.week ?? week;
   const moves = movers();
   const away = compared.reduce((n, t) => n + foreign(t).length, 0);
-  const facts = [...compared].filter(t => foreign(t).length * 2 > t.items.length).sort((a, b) => foreign(b).length - foreign(a).length).slice(0, 2);
+  // 답한 AI가 모두 권한 외국 브랜드
+  const loved = compared.flatMap(t => t.items.map(p => ({ t, p }))).filter(({ t, p }) => p.from && t.total > 3 && p.n === t.total).slice(0, 1);
+  const facts = [...compared].filter(t => foreign(t).length * 2 > t.items.length).sort((a, b) => foreign(b).length - foreign(a).length).slice(0, 3);
+  const f0 = facts[0], lands = new Set(f0 && foreign(f0).map(p => p.from.country));
+  const whole = f0 && foreign(f0).length === f0.items.length && lands.size === 1;
   return `<section class="hero">
     <div class="intro">
       <h1>그거 일본 거<br><em>아니에요</em></h1>
-      <p class="lead">일본 매장에서 계산하기 전에, 사려는 것을 눌러 보세요. 일본 브랜드가 맞는지, 한국에도 있는지 알려드려요.</p>
+      <p class="lead">일본 매장에서 계산하기 전에 바코드를 비춰 보세요. 일본 브랜드가 맞는지, 한국에도 있는지 알려드려요.</p>
+      <button class="scanopen cta" disabled>${lens}바코드 비추기</button>
       <p class="notice" id="notice" role="status" hidden></p>
+      <p class="or">또는 사려는 것을 고르세요</p>
       <nav class="needs" aria-label="살 것 고르기">
         ${[...rows, ...rest].map(t => `<a href="q/${t.id}/">${esc(t.label)}</a>`).join('\n        ')}
       </nav>
@@ -138,9 +155,10 @@ function homeMain() {
     </div></div></div></div>
   </section>
   ${facts.length ? `<section class="first">
-    <h2 class="sec">일본 AI가 권한 ${esc(facts[0].group)} ${esc(facts[0].label)} ${facts[0].items.length}개 중<br><b>${foreign(facts[0]).length}개는 일본 것이 아니에요</b></h2>
+    <h2 class="sec">일본 AI가 권한 ${esc(f0.label)} ${f0.items.length}개${whole ? '가' : ' 중'}<br><b>${whole ? `전부 ${[...lands][0]} 브랜드예요` : `${foreign(f0).length}개는 일본 것이 아니에요`}</b></h2>${loved.map(({ t, p }) => `
+    <p class="lead also">${esc(t.label)}도 답한 AI ${t.total}곳이 모두 ${p.from.country} 브랜드 ${esc(p.ko)}를 권했어요. ${out(jaPage(t), '출처')}</p>`).join('')}
     <div class="facts">${facts.map(t => `
-      <div class="sheet"><h3>${esc(t.group)}용 ${esc(t.label)} ${chip(`${t.items.length}개 중 ${foreign(t).length}개`, 'stop')}</h3>
+      <div class="sheet"><h3>${esc(t.label)} ${chip(`${t.items.length}개 중 ${foreign(t).length}개`, 'stop')}</h3>
         <ul>${t.items.map(p => `
           <li><b>${esc(p.ko ?? p.ja)}</b>${p.from ? out(p.from.src, p.from.country) : `<span class="home">${p.origin ? '일본' : '확인 중'}</span>`}</li>`).join('')}
         </ul>
@@ -236,8 +254,30 @@ function page(topic) {
     <div class="nav"><button id="prev">이전</button><button id="drop">빼기</button><button id="next">다음</button></div>
   </div>
 </dialog>
+<dialog id="scan" aria-label="바코드 비추기">
+  <div class="show">
+    <div class="top2"><span>바코드 비추기</span><button id="scanclose">닫기</button></div>
+    <div id="scanlook">
+      <div class="cam" id="camwrap"><video id="cam" playsinline muted></video><i aria-hidden="true"></i></div>
+      <p class="say" id="scansay" role="status"></p>
+      <form id="scanform"><label for="scannum">바코드 아래 숫자</label><div><input id="scannum" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="4902777139746"><button>확인</button></div></form>
+      <label class="photo">바코드 사진 올리기<input type="file" id="scanfile" accept="image/*"></label>
+      <p class="say" id="scanbad" role="status"></p>
+      <p class="tries">제품이 없으면 예시로 해 보세요<span>${[['8809153102201', '스킨푸드 패드'], ['5010327000176', '글렌피딕'], ['4902777139746', '메이지 젤리']].map(([c, n]) => `<button class="try" type="button" data-code="${c}">${n}</button>`).join('')}</span></p>
+      <p class="tries">영상과 사진은 이 기기 안에서만 읽고 보내지 않아요.</p>
+    </div>
+    <div id="scanout" hidden><div class="paper-wrap"><div class="paper">
+      <p class="kv"><span>바코드</span><span id="scancode"></span></p><hr>
+      <div class="sign"><h2 id="scantitle" tabindex="-1"></h2>${stamp('', '', 'scanmark')}</div><hr>
+      <div id="scanlines" role="status"></div>
+      <p class="src">앞자리는 번호를 등록한 나라이고, 만든 나라는 다를 수 있어요. 만든 나라는 포장의 ‘원산지(<span lang="ja">原産国</span>)’를 보세요. ${out('https://support.gs1.org/support/solutions/articles/43000734188-does-the-gs1-prefix-first-3-or-4-digits-of-the-ean-13-barcode-number-show-the-country-of-origin-', 'GS1 안내')}</p>
+    </div></div><div id="scanacts"></div></div>
+  </div>
+</dialog>
+<script type="application/json" id="codes">${JSON.stringify(codes).replace(/</g, '\\u003c')}</script>
 <script type="application/json" id="ranks">${JSON.stringify(Object.fromEntries(topics.flatMap(t => t.items.map(p => [p.ja, { id: t.id, rank: p.korea?.rank ?? null }])))).replace(/</g, '\\u003c')}</script>
 <script src="${root}app.js" onerror="const b=document.getElementById('open');b.textContent='담기를 못 불러왔어요. 새로고침';b.disabled=false;b.onclick=()=>location.reload()"></script>
+<script src="${root}scan.js"></script>
 </body>
 </html>
 `;

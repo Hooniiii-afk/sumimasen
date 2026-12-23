@@ -2,6 +2,8 @@
  {"id":"sunscreen","slug":"sunscreens-sensitive-skin-ja","group":"화장품","label":"민감한 피부용 선크림","tip":"100ml가 넘는 용기는 기내에 못 들고 타요. 위탁 수하물에 넣으세요."},
  {"id":"pore-mask","slug":"beauty-masks-best-general-4-ja","group":"화장품","label":"모공 팩","tip":"100ml가 넘는 용기는 기내에 못 들고 타요. 위탁 수하물에 넣으세요."},
  {"id":"eyeliner","slug":"beauty-eye-makeup-best-general-ja","group":"화장품","label":"안 번지는 아이라이너"},
+ {"id":"toner-pad","slug":"toner-pads-ja","group":"화장품","label":"토너패드","tip":"100ml가 넘는 용기는 기내에 못 들고 타요. 위탁 수하물에 넣으세요."},
+ {"id":"gel-nail","slug":"beauty-nails-best-gel-nails-ja","group":"화장품","label":"붙이는 젤네일"},
  {"id":"budget-cosmetics","slug":"beauty-best-budget-cosmetics","group":"화장품","label":"저렴하고 좋은 브랜드"},
  {"id":"gift-sweets","slug":"food-souvenirs-best-gift-sweets","group":"선물","label":"나눠 줄 과자"},
  {"id":"chocolate","slug":"chocolates-gifting-ja","group":"선물","label":"초콜릿"},

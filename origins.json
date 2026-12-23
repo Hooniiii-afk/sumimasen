@@ -11,6 +11,13 @@
  { "find": ["Kiehl's"], "country": "미국", "src": "https://en.wikipedia.org/wiki/Kiehl%27s" },
  { "find": ["innisfree", "イニスフリー"], "country": "한국", "src": "https://en.wikipedia.org/wiki/Innisfree_(brand)" },
  { "find": ["rom&nd", "ロムアンド"], "country": "한국", "src": "https://romand.co.kr" },
+ { "find": ["SKINFOOD"], "country": "한국", "src": "https://en.wikipedia.org/wiki/Skin_Food" },
+ { "find": ["Torriden"], "country": "한국", "src": "https://www.wikitree.co.kr/articles/1175522" },
+ { "find": ["VT COSMETICS"], "country": "한국", "src": "https://www.dodoskin.com/en-fr/blogs/brand-story" },
+ { "find": ["メディキューブ", "MEDICUBE"], "country": "한국", "src": "https://www.koreajoongangdaily.com/news/2025-07-24/business/finance/Can-Kbeauty-newcomers-like-Medicube-dethrone-the-old-guard/2358375" },
+ { "find": ["イリュン"], "country": "한국", "src": "https://www.apgroup.com/int/ko/news/2025-02-05-1.html" },
+ { "find": ["MEDIHEAL"], "country": "한국", "src": "https://www.theguru.co.kr/mobile/article.html?no=105782" },
+ { "find": ["ohora"], "country": "한국", "src": "https://www.fashionsnap.com/article/2021-05-20/ohora-japan-ec/" },
  { "find": ["ロイズ"], "country": "일본", "src": "https://www.royce.com" },
  { "find": ["知多", "サントリー", "山崎", "白州", "響"], "country": "일본", "src": "https://www.suntory.co.jp/whisky/" },
  { "find": ["ニッカ", "余市", "宮城峡", "竹鶴"], "country": "일본", "src": "https://www.nikka.com" }
