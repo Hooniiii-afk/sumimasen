@@ -5,6 +5,98 @@
   "krw": 8.2416,
   "usd": 0.0061746
  },
+ "choir": {
+  "slug": "toner-pads-ja",
+  "weeks": [
+   "2026-11-29",
+   "2026-11-08"
+  ],
+  "answers": 12,
+  "korean": 12,
+  "silent": 8,
+  "members": [
+   {
+    "id": "torriden",
+    "n": 8
+   },
+   {
+    "id": "medicube",
+    "n": 6
+   },
+   {
+    "id": "vt",
+    "n": 6
+   },
+   {
+    "id": "mediheal",
+    "n": 6
+   },
+   {
+    "id": "cosrx",
+    "n": 4
+   },
+   {
+    "id": "skinfood",
+    "n": 4
+   },
+   {
+    "id": "rejuran",
+    "n": 3
+   },
+   {
+    "id": "illiyoon",
+    "n": 3
+   },
+   {
+    "id": "needly",
+    "n": 3
+   },
+   {
+    "id": "abib",
+    "n": 3
+   },
+   {
+    "id": "harimaro",
+    "n": 2
+   },
+   {
+    "id": "biodance",
+    "n": 2
+   },
+   {
+    "id": "s-nature",
+    "n": 2
+   },
+   {
+    "id": "numbuzin",
+    "n": 2
+   },
+   {
+    "id": "skin1004",
+    "n": 1
+   },
+   {
+    "id": "lululun",
+    "n": 1
+   },
+   {
+    "id": "byur",
+    "n": 1
+   },
+   {
+    "id": "anua",
+    "n": 1
+   },
+   {
+    "id": "nature-republic",
+    "n": 1
+   },
+   {
+    "id": "one-days-you",
+    "n": 1
+   }
+  ]
+ },
  "topics": [
   {
    "id": "sunscreen",
@@ -302,7 +394,8 @@
     {
      "ja": "ZINIPIN",
      "ko": "지니핀",
-     "n": 2
+     "n": 2,
+     "told": 2
     },
     {
      "ja": "MISS MODA",
@@ -312,7 +405,8 @@
     {
      "ja": "ÉDGEU",
      "ko": "에지유",
-     "n": 1
+     "n": 1,
+     "told": 1
     },
     {
      "ja": "LYSD'OR",

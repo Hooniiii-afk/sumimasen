@@ -12,8 +12,10 @@ const names = JSON.parse(readFileSync('names.json', 'utf8'));
 
 const matches = JSON.parse(readFileSync('matches.json', 'utf8'));
 const origins = JSON.parse(readFileSync('origins.json', 'utf8'));
+const lines = JSON.parse(readFileSync('lines.json', 'utf8'));
 // AI가 답에서 그 나라를 한 번이라도 말했는지 봅니다. 답 어디에든 이 말이 있으면 '말했다'로 칩니다.
 const SAYS = { 한국: /韓国|韓流|コリア|Korea|K-?ビューティ|K-?beauty/i, 벨기에: /ベルギー|ブリュッセル|Belgi/i, 프랑스: /フランス|パリ|リヨン|France|French/i, 스위스: /スイス|チューリ|Swiss|Switzerland/i, 스코틀랜드: /スコット|スコッチ|スペイサイド|アイラ|英国|イギリス|Scot/i, 미국: /アメリカ|米国|バーボン|ケンタッキー|テネシー|Bourbon|USA/i };
+SAYS['한국과 일본'] = SAYS.한국;
 const abroad = name => { const o = origins.find(o => o.find.some(w => name.toLowerCase().includes(w.toLowerCase()))); return o && o.country !== '일본' ? o.country : null; };
 const TOP = 500; // 한국판은 종류마다 500위까지 봅니다
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -59,6 +61,33 @@ function inKorea(ko, key) {
   }
 }
 
+// 합창: 토너패드 질문의 최근 두 번 측정에서 이름이 나온 브랜드를 하나도 빼지 않고 모읍니다.
+const CHOIR = 'toner-pads-ja';
+async function sing() {
+  const now = body.results.find(r => r.question.slug === CHOIR);
+  if (!now) return null;
+  const past = await get(`/questions/${CHOIR}/history?language=ja&weeks=26`);
+  const before = [...new Set(past.points.map(p => p.week_start))].filter(w => w < now.week_start).sort().pop();
+  const rounds = [now, ...(before ? [await get(`/questions/${CHOIR}/results?language=ja&week=${before}`)] : [])];
+  const members = new Map(), count = { answers: 0, korean: 0, silent: 0 };
+  for (const round of rounds) for (const a of round.responses) {
+    if (a.status !== 'ok' || !a.entities.length) continue;
+    count.answers++;
+    if (a.entities.some(e => abroad(e.name) === '한국')) {
+      count.korean++;
+      if (!SAYS.한국.test(a.response_text ?? '')) count.silent++;
+    }
+    for (const e of a.entities) {
+      const line = lines.find(l => l.find?.some(w => e.name.toLowerCase().includes(w.toLowerCase())));
+      const id = line?.id ?? e.name, m = members.get(id) ?? { ...(line ? { id } : { ja: e.name }), said: new Set() };
+      m.said.add(round.week_start + a.model_id);
+      members.set(id, m);
+    }
+  }
+  return { slug: CHOIR, weeks: rounds.map(r => r.week_start), ...count, members: [...members.values()].map(({ said, ...m }) => ({ ...m, n: said.size })).sort((a, b) => b.n - a.n) };
+}
+const choir = await sing();
+
 const unnamed = new Set();
 const topics = questions.map(q => {
   const r = body.results?.find(x => x.question.slug === q.slug);
@@ -102,7 +131,7 @@ try {
   if (r.rates.KRW > 0 && r.rates.USD > 0) rate = { date: r.date, krw: r.rates.KRW, usd: r.rates.USD };
 } catch { console.warn('환율을 못 받아 지난 값을 씁니다.'); }
 
-writeFileSync('data.json', JSON.stringify({ week: body.results[0].week_start, rate, topics }, null, 1) + '\n');
+writeFileSync('data.json', JSON.stringify({ week: body.results[0].week_start, rate, choir, topics }, null, 1) + '\n');
 console.log(`질문 ${topics.length}개를 data.json에 저장했습니다.`);
 if (unnamed.size) console.log('names.json에 한국어 이름을 추가하면 좋은 제품:\n' + [...unnamed].join('\n'));
 await import('./build.mjs');
