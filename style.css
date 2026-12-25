@@ -283,7 +283,7 @@ dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;
 .swap [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .hush{display:block;font-weight:700;color:var(--stamp)}
 .land{display:flex;align-items:center;gap:12px}
-.land i{font-style:normal;font-size:13.5px;font-weight:650;color:var(--stamp)}
+.land i{white-space:nowrap;font-style:normal;font-size:13.5px;font-weight:650;color:var(--stamp)}
 .also b{color:var(--stamp)}
 #seen h2{font-size:18px}
 #seenlist li{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:15px}
