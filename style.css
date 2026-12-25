@@ -40,7 +40,7 @@ h1{font-size:40px;line-height:1.22;letter-spacing:-.045em;font-weight:780;text-w
 .sheet{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 26px;box-shadow:var(--shadow);min-width:0}
 
 /* 첫 화면 */
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,380px);gap:56px;align-items:center;padding:52px 0 84px}
+.hero{display:grid;grid-template:"a b" auto "c b" 1fr/minmax(0,1.15fr) minmax(0,400px);gap:0 56px;align-items:start;padding:52px 0 84px}
 .hero h1{font-size:60px;line-height:1.12;letter-spacing:-.055em;font-weight:800}
 .hero h1 em{display:inline-block}
 .hero .lead{margin-top:18px;font-size:19px;max-width:27em}
@@ -196,7 +196,7 @@ dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;
 .mean{margin-top:26px;padding-top:16px;border-top:1.5px dashed #c6cdd8;font-size:14.5px;color:var(--ink-2)}
 
 @media (max-width:960px){
-  .hero{grid-template-columns:minmax(0,1fr);gap:44px;padding:36px 0 56px}
+  .hero{grid-template:"a" "b" "c"/minmax(0,1fr);gap:22px;padding:36px 0 56px}
   .hero h1{font-size:54px}
   .printer{width:100%;max-width:400px;padding-inline:18px}
   .slot{left:0;right:0}
@@ -260,3 +260,35 @@ dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;
 #scanacts>*{flex:1 1 140px;display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:var(--ink);font-size:16px;font-weight:650;text-decoration:none}
 #scanacts .main{flex-basis:100%;background:var(--blue);color:#fff}
 @media (min-width:761px){.facts{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}}
+
+/* 첫 화면에서 바로 대 보기 */
+.intro{grid-area:a;padding-top:14px}.printer{grid-area:b}.choose{grid-area:c}
+.scanline{position:relative}
+.ean{display:block;width:100%;height:84px}
+.scanline::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--stamp);opacity:0;animation:sweep 1s 1.9s 1}
+@keyframes sweep{0%,100%{top:0;opacity:1}50%{top:81px;opacity:1}}
+.digits{text-align:center;font-size:15px;letter-spacing:.34em;text-indent:.34em;color:var(--ink-2)}
+.hero .sign .verdict1{font-size:25px;line-height:1.3;font-weight:780;letter-spacing:-.045em;color:var(--ink)}
+.hero .demo .sign b{font-size:16px;font-weight:600;color:var(--ink-2);letter-spacing:-.02em}
+.demo .stamp{width:108px;height:108px}
+.stamp.yes{color:var(--ok)}
+.told{font-size:15.5px}
+.told a{display:inline-block;padding:4px 0;text-underline-offset:3px}
+.told b{display:block;font-size:17px;line-height:1.4;letter-spacing:-.03em;color:var(--stamp)}
+.when{margin-top:12px;font-size:13px;color:var(--ink-3)}
+.demo.again .stamp{animation:hit .38s .75s cubic-bezier(.2,1.3,.4,1) both}
+.demo.again .scanline::after{animation:sweep .7s 1}
+.swap{position:relative;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.swap button{min-height:46px;padding:0 17px;border:1px solid var(--edge);border-radius:999px;background:#fff;font-weight:600}
+.swap [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.hush{display:block;font-weight:700;color:var(--stamp)}
+.land{display:flex;align-items:center;gap:12px}
+.land i{font-style:normal;font-size:13.5px;font-weight:650;color:var(--stamp)}
+.also b{color:var(--stamp)}
+#seen h2{font-size:18px}
+#seenlist li{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:15px}
+#seenlist li+li{border-top:1.5px dashed #d3d9e3}
+#seenlist button{min-height:46px;border:0;background:none;padding:0;text-align:left;font-weight:650;text-decoration:underline;text-decoration-color:rgba(20,30,55,.25);text-underline-offset:3px}
+#seenlist span{color:var(--ink-3);white-space:nowrap}
+@media (max-width:960px){.printer{margin:auto}.intro{padding-top:0}}
+@media (max-width:640px){.hero{gap:18px;padding-top:18px}.printer{padding-top:24px}.feed .paper{padding-top:32px;padding-bottom:26px}.ean{height:52px}@keyframes sweep{0%,100%{top:0;opacity:1}50%{top:49px;opacity:1}}.paper hr{margin:12px 0}.demo .stamp{width:96px;height:96px}.swap{gap:6px;flex-wrap:nowrap}.swap button{padding:0 13px;font-size:15px;white-space:nowrap}.cta{width:100%;margin-top:14px}}

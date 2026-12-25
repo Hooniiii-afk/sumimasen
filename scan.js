@@ -5,6 +5,17 @@
   const LANDS = [[1, 19, '미국'], [30, 39, '미국'], [60, 139, '미국'], [300, 379, '프랑스'], [400, 440, '독일'], [450, 459, '일본'], [460, 469, '러시아'], [471, 471, '대만'], [480, 480, '필리핀'], [489, 489, '홍콩'], [490, 499, '일본'], [500, 509, '영국'], [520, 521, '그리스'], [539, 539, '아일랜드'], [540, 549, '벨기에'], [560, 560, '포르투갈'], [570, 579, '덴마크'], [590, 590, '폴란드'], [599, 599, '헝가리'], [640, 649, '핀란드'], [680, 681, '중국'], [690, 699, '중국'], [700, 709, '노르웨이'], [729, 729, '이스라엘'], [730, 739, '스웨덴'], [750, 750, '멕시코'], [754, 755, '캐나다'], [760, 769, '스위스'], [789, 790, '브라질'], [800, 839, '이탈리아'], [840, 849, '스페인'], [859, 859, '체코'], [868, 869, '튀르키예'], [870, 879, '네덜란드'], [880, 881, '한국'], [885, 885, '태국'], [888, 888, '싱가포르'], [890, 890, '인도'], [893, 893, '베트남'], [899, 899, '인도네시아'], [900, 919, '오스트리아'], [930, 939, '호주'], [940, 949, '뉴질랜드'], [955, 955, '말레이시아']];
   const valid = c => /^(\d{8}|\d{12,13})$/.test(c) && [...c].reverse().reduce((s, d, i) => s + d * (i % 2 ? 3 : 1), 0) % 10 === 0;
   const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener', textContent: text });
+  // 직접 비춘 제품을 이 휴대폰에만 적어 둡니다.
+  const SEEN = 'sumimasen-seen';
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem(SEEN)) ?? []; } catch { /* 저장이 막힌 브라우저 */ }
+  const tally = () => `지금까지 비춘 ${seen.length}개 중 ${seen.filter(x => x.from !== '일본').length}개는 일본 거 아니에요`;
+  function drawSeen() {
+    if (!$('seen')) return;
+    $('seen').hidden = !seen.length;
+    $('seentitle').textContent = tally();
+    $('seenlist').replaceChildren(...seen.slice(0, 5).map(x => el('li', {}, el('button', { textContent: x.name, onclick: () => { $('scan').showModal(); show(x.code); } }), el('span', { textContent: `${x.from} 브랜드` }))));
+  }
   const say = text => { $('scansay').textContent = text; };
 
   function read(raw) {
@@ -16,7 +27,7 @@
     return { code, hit, land: own || book ? undefined : land, own, book, exact: hit?.code.length === 13 };
   }
 
-  function show(raw) {
+  function show(raw, mine) {
     stop();
     const { code, hit, land, own, book, exact } = read(raw), from = hit?.country;
     const [top, big, title] = from && from !== '일본' ? ['일본 거', '아니에요', `${from} 브랜드예요`]
@@ -40,6 +51,7 @@
       lines.push(el('ul', { className: 'hits' }, ...items.map(p => el('li', {},
         ...(one ? [] : [el('b', { textContent: p.ko })]),
         link(p.jaUrl, `일본 AI ${p.total}곳 중 ${p.n}곳이 추천`),
+        p.hush ? el('span', { className: 'hush', textContent: p.hush }) : '',
         p.koUrl ? link(p.koUrl, p.rank ? `한국판 ${p.rank}위${p.near ? '에 같은 브랜드' : ''}` : '한국판 순위에 없음') : ''))));
     } else if (!own && !book) lines.push(el('p', { textContent: '아직 GenRank.com 추천 제품과 이어지지 않은 번호예요. 한국 가격은 번호로 찾아볼 수 있어요.' }));
     const acts = [];
@@ -48,7 +60,21 @@
       $('scan').close(); $('calc').click();
     } }));
     if (!own) acts.push(link(`https://search.naver.com/search.naver?query=${encodeURIComponent(one ? one.ko + ' 가격' : code)}`, '한국 가격 찾아보기'));
+    if (hit) acts.push(el('button', { textContent: '친구에게 보내기', onclick: async e => {
+      const b = e.currentTarget, url = `${root.href}?b=${code}`, text = `${one ? one.ko : hit.maker}, ${title}`;
+      try {
+        if (navigator.share) return await navigator.share({ text, url });
+        await navigator.clipboard.writeText(`${text} ${url}`);
+        b.textContent = '주소를 복사했어요';
+      } catch (err) { if (err.name !== 'AbortError') b.textContent = '보내지 못했어요'; }
+    } }));
     acts.push(el('button', { textContent: '다른 바코드', onclick: start }));
+    if (mine && from) {
+      seen = [{ code, name: one ? one.ko : `${hit.maker} 제품`, from }, ...seen.filter(x => x.code !== code)].slice(0, 50);
+      try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch { /* 이번 화면에서만 셉니다 */ }
+      drawSeen();
+    }
+    $('tally').textContent = mine && from && seen.length > 1 ? tally() : '';
     $('scancode').textContent = code;
     $('scanlines').replaceChildren(...lines);
     $('scanacts').replaceChildren(...acts);
@@ -118,7 +144,7 @@
     while (live()) {
       const code = await find($('cam')).catch(() => null);
       if (!live()) return;
-      if (code && code === last) return show(code); // 두 번 이어서 같게 읽혀야 믿습니다
+      if (code && code === last) return show(code, true); // 두 번 이어서 같게 읽혀야 믿습니다
       if (code) last = code;
       if (since && Date.now() - since > 9000) { since = 0; say('아직 못 읽었어요. 밝은 곳에서 조금 떨어져 비추거나, 아래에 숫자를 적어 주세요.'); }
       await new Promise(r => setTimeout(r, 140));
@@ -134,7 +160,7 @@
   $('scanform').onsubmit = e => {
     e.preventDefault();
     const code = $('scannum').value.replace(/\D/g, '');
-    if (valid(code)) return show(code);
+    if (valid(code)) return show(code, true);
     $('scanbad').textContent = /^(\d{8}|\d{12,13})$/.test(code) ? '없는 번호예요. 숫자를 다시 확인해 주세요.' : '바코드 아래 숫자 8자리나 13자리를 모두 적어 주세요.';
   };
   $('scanfile').onchange = async e => {
@@ -153,9 +179,21 @@
         if (code = await find(g.getImageData(0, 0, c.width, c.height))) break;
       }
       if (mine !== turn) return;
-      if (code) return show(code);
+      if (code) return show(code, true);
       $('scanbad').textContent = '사진에서 바코드를 못 찾았어요. 더 가까이서 찍거나 숫자를 적어 주세요.';
     } catch { $('scanbad').textContent = '이 사진은 열 수 없어요. 다른 사진을 고르거나 숫자를 적어 주세요.'; }
   };
   for (const b of document.querySelectorAll('.try')) b.onclick = () => show(b.dataset.code);
+
+  // 첫 화면 견본: 누르면 그 제품이 새로 찍혀 나옵니다.
+  for (const b of document.querySelectorAll('[data-demo]')) b.onclick = () => {
+    for (const x of document.querySelectorAll('[data-demo]')) x.setAttribute('aria-pressed', x === b);
+    for (const d of document.querySelectorAll('.demo')) d.hidden = d.id !== 'demo' + b.dataset.demo;
+    const d = $('demo' + b.dataset.demo);
+    d.classList.remove('again'); void d.offsetWidth; d.classList.add('again');
+  };
+  drawSeen();
+  // 친구가 보낸 주소(?b=번호)로 열면 그 결과부터 보여줍니다.
+  const sent = new URLSearchParams(location.search).get('b');
+  if (sent && valid(sent)) { $('scan').showModal(); show(sent); }
 })();

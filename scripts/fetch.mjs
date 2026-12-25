@@ -11,6 +11,10 @@ const questions = JSON.parse(readFileSync('questions.json', 'utf8'));
 const names = JSON.parse(readFileSync('names.json', 'utf8'));
 
 const matches = JSON.parse(readFileSync('matches.json', 'utf8'));
+const origins = JSON.parse(readFileSync('origins.json', 'utf8'));
+// AI가 답에서 그 나라를 한 번이라도 말했는지 봅니다. 답 어디에든 이 말이 있으면 '말했다'로 칩니다.
+const SAYS = { 한국: /韓国|韓流|コリア|Korea|K-?ビューティ|K-?beauty/i, 벨기에: /ベルギー|ブリュッセル|Belgi/i, 프랑스: /フランス|パリ|リヨン|France|French/i, 스위스: /スイス|チューリ|Swiss|Switzerland/i, 스코틀랜드: /スコット|スコッチ|スペイサイド|アイラ|英国|イギリス|Scot/i, 미국: /アメリカ|米国|バーボン|ケンタッキー|テネシー|Bourbon|USA/i };
+const abroad = name => { const o = origins.find(o => o.find.some(w => name.toLowerCase().includes(w.toLowerCase()))); return o && o.country !== '일본' ? o.country : null; };
 const TOP = 500; // 한국판은 종류마다 500위까지 봅니다
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -63,22 +67,31 @@ const topics = questions.map(q => {
   if (!answers.length) console.warn('결과 없음:', q.slug);
   // 제품마다 추천한 AI와 그 답변 안에서의 순서를 모읍니다. 한국어 이름이 같으면 같은 제품으로 합칩니다.
   const found = new Map();
+  const heard = { all: 0, silent: 0 }; // 외국 브랜드를 권한 답과, 그 나라를 한 번도 말하지 않은 답
+  for (const a of answers) {
+    const lands = new Set(a.entities.filter(e => !names[e.name]?.skip).map(e => abroad(e.name)).filter(Boolean));
+    if (!lands.size || !a.response_text) continue;
+    heard.all++;
+    if (![...lands].some(l => SAYS[l]?.test(a.response_text))) heard.silent++;
+  }
   for (const a of answers) for (const e of a.entities) {
     const { skip, show, ...name } = names[e.name] ?? {}; // skip: 가게 이름처럼 제품이 아닌 것, show: 직원에게 보여줄 표기
     if (skip) continue;
     const id = name.ko ?? e.name;
-    const p = found.get(id) ?? { ja: show ?? e.name, ...name, ranks: new Map() };
+    const p = found.get(id) ?? { ja: show ?? e.name, ...name, ranks: new Map(), told: new Set() };
     if (!show && e.name.length < p.ja.length) p.ja = e.name; // 합친 제품은 가장 짧은 표기를 씁니다
     p.ranks.set(a.model_id, Math.min(e.rank ?? 99, p.ranks.get(a.model_id) ?? 99));
+    const land = abroad(e.name);
+    if (land && SAYS[land]?.test(a.response_text ?? '')) p.told.add(a.model_id);
     found.set(id, p);
   }
   const avg = p => [...p.ranks.values()].reduce((s, x) => s + x, 0) / p.ranks.size;
   const items = [...found.values()]
     .sort((a, b) => b.ranks.size - a.ranks.size || avg(a) - avg(b))
     .slice(0, 6)
-    .map(({ ranks, ...p }) => ({ ...p, n: ranks.size, korea: p.ko && kr?.list.length ? inKorea(p.ko, kr.key) : undefined }));
+    .map(({ ranks, told, ...p }) => ({ ...p, n: ranks.size, ...(abroad(p.ja) && { told: told.size }), korea: p.ko && kr?.list.length ? inKorea(p.ko, kr.key) : undefined }));
   items.filter(p => !p.ko).forEach(p => unnamed.add(p.ja));
-  return { ...q, total: new Set(answers.map(a => a.model_id)).size, ...(kr?.list.length && { korea: { key: kr.key, name: kr.name, week: kr.week, before: kr.before } }), items };
+  return { ...q, total: new Set(answers.map(a => a.model_id)).size, ...(kr?.list.length && { korea: { key: kr.key, name: kr.name, week: kr.week, before: kr.before } }), heard, items };
 });
 if (topics.every(t => !t.items.length)) { console.error('받은 결과가 없어 data.json을 바꾸지 않았습니다.'); process.exit(1); }
 
