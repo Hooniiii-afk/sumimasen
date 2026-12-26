@@ -104,7 +104,7 @@ async function lightsOff(scene, live, kind) {
   html.classList.add('night'); room?.classList.add('night'); scene.classList.add('on');
   theme.content = '#060506';
   const W = (room ?? html).clientWidth, H = innerHeight, tall = W <= H, cam = scene.querySelector('.live');
-  const high = Math.round(scene.dataset.choir ? H * (tall ? .74 : .84) : cam ? H * (tall ? .68 : .86) : tall ? Math.min(H * .62, W * 900 / ((WIDE[kind] ?? 740) * 1.14)) : Math.min(H * .84, W / 1.9));
+  const high = Math.round(scene.dataset.choir ? H * (tall ? .74 : .84) : cam ? H * (tall ? .68 : .84) : tall ? Math.min(H * .62, W * 900 / ((WIDE[kind] ?? 740) * 1.14)) : Math.min(H * .84, W / 1.9));
   const up = Math.round((H - high) * (!tall || scene.dataset.choir ? .5 : cam ? .28 : .4)); // 휴대폰에서는 장면 아래에 자막 자리를 둡니다
   dark = { scene, room, st, since: performance.now(), W, H, high, mid: up + high / 2, rest: st?.getBoundingClientRect() };
   scene.style.setProperty('--up', `${up}px`);
@@ -130,6 +130,10 @@ function shoot({ x, y, tall }, ms = 0, ease = 'cubic-bezier(.35, .05, .2, 1)') {
   const cx = keep(x, W / k / 2, w), cy = keep(y, high / k / 2, h);
   st.style.transition = ms && !calm ? `transform ${ms}ms ${ease}` : 'none';
   st.style.transform = `translate(${W / 2 - cx * k - rest.left}px,${mid - cy * k - rest.top}px) scale(${k * w / rest.width})`;
+  if (!dark.light || ms > 2000) return; // 여럿이 있는 장면에서는 말하는 물건만 밝게 비춥니다
+  const l = dark.light, s = dark.scene.querySelector('.subs').style, to = { '--lx': W / 2 + (l.x - cx) * k, '--ly': mid + (l.y - cy) * k, '--lr': l.r * k };
+  s.transition = ms && !calm ? Object.keys(to).map(v => `${v} ${ms}ms ${ease}`).join() : 'none';
+  for (const v in to) s.setProperty(v, `${to[v]}px`);
 }
 function cut(shot) { // 장면을 툭 끊어 바꾸고, 아주 천천히 다가갑니다
   shoot(shot);
@@ -223,6 +227,7 @@ async function tour(scene) {
     const x = data.things[id], [, , , , , , , , mx, top, wide, high] = at.shelf[x.kind], last = i === ids.length - 1;
     const shot = { x: mx, y: top + high * .55, tall: Math.max(high * 1.24, 520, wide * 1.32 * dark.high / dark.W) };
     caption(scene);
+    dark.light = { x: mx, y: top + high / 2, r: Math.hypot(wide, high) / 2 };
     shoot(shot, i ? 620 : 850);
     await wait(i ? 430 : 700);
     if (!live()) return;
@@ -273,7 +278,7 @@ async function chorus(scene) {
   const r = board.getBoundingClientRect();
   scrollBy({ top: r.top + r.height / 2 - innerHeight * .46, behavior: 'instant' });
   if (!await lightsOff(scene, live)) return;
-  const box = board.getBoundingClientRect(), fit = Math.min(dark.W / box.width, dark.high * .8 / box.height);
+  const box = board.getBoundingClientRect(), fit = Math.min(dark.W * .93 / box.width, dark.high * .8 / box.height);
   board.style.transform = `translateY(${dark.mid - dark.high * .03 - box.top - box.height / 2}px) scale(${fit})`;
   await wait(650);
   if (!live()) return;
@@ -369,7 +374,7 @@ const plate = s => { const h = Math.round(1000 * Math.min(.95, Math.max(.2, s.hi
 const onPlate = (x, h) => strips(x).map(([k, w]) => [k * 1000 / 95, -h / 2, w * 1000 / 95, h]);
 function putOn(scene, { stream, still, spot, follow }, x) {
   const view = still ?? el('video', { muted: true, playsInline: true, srcObject: stream }), box = el('div', { className: 'live' }, view), p = plate(spot);
-  box.insertAdjacentHTML('beforeend', `<svg class="plate" viewBox="${p.x} ${p.y} ${p.w} ${p.high}" aria-hidden="true"><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="9"/></filter><rect x="${p.x + 22}" y="${p.y + 22}" width="${p.w - 44}" height="${p.high - 44}" fill="${spot.paper ?? '#fff'}" filter="url(#soft)"/><path class="bar" data-y="${-p.h / 2}" data-h="${p.h}" d="${draw(onPlate(x, p.h))}" style="fill:${spot.ink ?? '#111'}"/><text x="500" y="${p.text}" font-size="82" style="fill:${spot.ink ?? '#111'}">${esc(spaced(x.code))}</text></svg>`);
+  box.insertAdjacentHTML('beforeend', `<svg class="plate" viewBox="${p.x} ${p.y} ${p.w} ${p.high}" aria-hidden="true"><linearGradient id="paper">${(spot.paper ?? ['#fff', '#fff']).map((c, i) => `<stop offset="${i}" stop-color="${c}"/>`).join('')}</linearGradient><filter id="soft" x="-8%" y="-12%" width="116%" height="124%"><feGaussianBlur stdDeviation="17"/></filter><rect x="${p.x + 22}" y="${p.y + 22}" width="${p.w - 44}" height="${p.high - 44}" fill="url(#paper)" filter="url(#soft)"/><path class="bar" data-y="${-p.h / 2}" data-h="${p.h}" d="${draw(onPlate(x, p.h))}" style="fill:${spot.ink ?? '#111'}"/><text x="500" y="${p.text}" font-size="82" style="fill:${spot.ink ?? '#111'}">${esc(spaced(x.code))}</text></svg>`);
   scene.querySelector('.set').replaceChildren(box);
   scene.classList.add('real');
   const mine = seat = { box, view, to: spot, now: null, plate: box.lastElementChild, p };
@@ -443,7 +448,9 @@ async function cuts(x) {
     if (mine) {
       const u = spot.wide / 1000, q = seat.p;
       g.translate(spot.x, spot.y); g.rotate(spot.angle ?? 0); g.scale(u, u); g.translate(-500, 0);
-      g.save(); g.filter = 'blur(5px)'; g.fillStyle = spot.paper ?? '#fff'; g.fillRect(q.x + 22, q.y + 22, q.w - 44, q.high - 44); g.restore();
+      const paper = g.createLinearGradient(0, 0, 1000, 0);
+      (spot.paper ?? ['#fff', '#fff']).forEach((c, n) => paper.addColorStop(n, c));
+      g.save(); g.filter = 'blur(8px)'; g.fillStyle = paper; g.fillRect(q.x + 22, q.y + 22, q.w - 44, q.high - 44); g.restore();
       path(tall(onPlate(x, q.h)));
       g.font = `600 82px ${face}`; g.textAlign = 'center'; g.fillText(spaced(x.code), 500, q.text);
       g.globalAlpha = 1;

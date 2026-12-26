@@ -29,7 +29,13 @@ function measure(image, s) {
   const mid = line(N / 2), walk = dir => { let ref = mid; for (let i = 1; i < N / 2 - 1; i++) { const r = line(N / 2 + dir * i); if (r.v < mid.v * .3 || like(r, ref) < .6) return i - 1; if (i % 3 === 0) ref = r; } return N / 2 - 1; };
   const up = walk(-1), down = walk(1), off = (down - up) / 2 / k, high = (up + down) / k, sum = [[0, 0, 0, 0], [0, 0, 0, 0]];
   for (let i = 0; i < n; i++) if (Math.abs(mid[i]) > Math.sqrt(mid.v / n) * .6) { const p = 4 * (N / 2 * N + from + i), t = sum[mid[i] > 0 ? 0 : 1]; t[0] += px[p]; t[1] += px[p + 1]; t[2] += px[p + 2]; t[3]++; }
-  const [paper, black] = sum.map(t => t[3] ? `rgb(${t.slice(0, 3).map(v => Math.round(v / t[3])).join()})` : null);
+  const rgb = t => t[3] ? `rgb(${t.slice(0, 3).map(v => Math.round(v / t[3])).join()})` : null, light = t => (t[0] * .3 + t[1] * .6 + t[2] * .1) / t[3], black = rgb(sum[1]);
+  const side = x0 => { // 둥근 통은 왼쪽과 오른쪽의 밝기가 달라서, 막대 양옆의 빈 종이를 따로 잽니다
+    const t = [0, 0, 0, 0];
+    for (let y = N / 2 - (up >> 1); y <= N / 2 + (down >> 1); y++) for (let x = x0; x < x0 + 5; x++) { const p = 4 * (y * N + x); t[0] += px[p]; t[1] += px[p + 1]; t[2] += px[p + 2]; t[3]++; }
+    return Math.abs(light(t) / light(sum[0]) - 1) < .3 ? rgb(t) : rgb(sum[0]);
+  };
+  const paper = sum[0][3] ? [side(1), side(N - 6)] : null;
   if (high < s.wide * .16) return { ...s, high: s.wide * .45, paper, ink: black };
   return { ...s, x: s.x - Math.sin(s.angle) * off, y: s.y + Math.cos(s.angle) * off, high, paper, ink: black };
 }

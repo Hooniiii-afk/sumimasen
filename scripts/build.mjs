@@ -162,7 +162,7 @@ function homeMain() {
 
   <section class="mine wrap" id="mine" hidden>
     <div id="seen" hidden><h2 id="seentitle"></h2><ul id="seenlist"></ul></div>
-    <div id="saved" hidden><h2>담아 둔 것</h2><p class="src">${day(koWeek)} 주 한국판 순위와 견줬어요.</p><ul id="savedlist"></ul></div>
+    <div id="saved" hidden><h2>담아 둔 것</h2><p class="src">${day(koWeek)} 주 한국판 순위와 비교했어요.</p><ul id="savedlist"></ul></div>
   </section>
 
   <section class="choir scene" id="choir" data-choir="${esc(singers.filter(x => x.voice).map(x => x.id).join(' '))}">
@@ -333,7 +333,7 @@ function page({ path = '', title, about, image, main, cls = '' }) {
 </dialog>
 <dialog id="staff" tabindex="-1" aria-label="직원에게 보여주는 화면">
   <div class="bar2"><h2>직원에게 보여주기</h2><button id="staffclose" type="button">닫기</button></div>
-  <p class="ask1" lang="ja">すみません、この商品はありますか？</p>
+  <p class="ask1" lang="ja">すみません、<br>この商品はありますか？</p>
   <p class="want" lang="ja" id="staffname"></p>
   <p class="alt" lang="ja">なければ、似ている商品を教えてください。</p>
   <button class="pill" id="staffsay" type="button">일본어로 말하기</button>

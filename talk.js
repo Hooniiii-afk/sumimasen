@@ -41,7 +41,7 @@ export function verdict(x) {
   if (x.land === '일본') return ['일본 거 맞아요', x.kr ? '한국에도 있으니 한국 가격부터 보세요.' : x.compared ? '한국판 순위에는 없으니 여기서 살 만해요.' : '일본에서 사도 좋아요.'];
   if (x.land === '한국') return ['일본 거 아니에요', '한국 가격부터 보세요.'];
   if (x.land.includes('일본')) return ['반만 일본 거예요', '한국 가격부터 보세요.'];
-  return ['일본 거 아니에요', '한국 가격과 견줘 보고 사세요.'];
+  return ['일본 거 아니에요', '한국 가격과 비교해 보고 사세요.'];
 }
 export function facts(x) {
   const rows = [], row = (name, body) => rows.push(`<div><dt>${name}</dt><dd>${body}</dd></div>`);
