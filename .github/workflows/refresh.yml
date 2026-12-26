@@ -13,6 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: GenRank에서 받아 화면 다시 만들기
+        id: get
+        continue-on-error: true # 못 받아도 그 까닭(status.json)은 올려서 화면에 알립니다
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
         run: |
@@ -24,15 +26,20 @@ jobs:
       - name: 바뀌었으면 올리고 공개 주소에 반영하기
         env:
           GH_TOKEN: ${{ github.token }}
+          GOT: ${{ steps.get.outcome }}
         run: |
-          git add data.json things.json index.html q p sitemap.xml
+          git add status.json
+          if [ "$GOT" = success ]; then git add data.json things.json index.html q p sitemap.xml; fi
           if git diff --cached --quiet; then
-            echo "새 측정 결과가 아직 없습니다."
+            echo "바뀐 것이 없습니다."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "새 측정 결과 반영"
+          if [ "$GOT" = success ]; then git commit -m "새 측정 확인"; else git commit -m "새 측정을 못 받아 지난 결과를 그대로 둠"; fi
           git push
           # 자동으로 올린 커밋은 Pages에 저절로 반영되지 않아 따로 요청합니다.
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: 못 받았으면 실패로 남기기
+        if: steps.get.outcome == 'failure'
+        run: exit 1

@@ -90,7 +90,16 @@ html.night :is(.top, main > :not(.on), footer, .dock), .on :is(.pitch, .cta, .te
 .tip { margin-top: 8px; font-size: 15px; color: var(--sub); }
 
 main > section:not(.hero, .talk) { margin-top: clamp(96px, 13vw, 176px); }
-.notice { margin-top: 24px; padding: 16px 22px; border-radius: 18px; background: var(--soft); font-size: 16px; }
+.box { margin-top: 24px; padding: 16px 22px; border-radius: 18px; background: var(--soft); font-size: 16px; }
+/* 느리거나 못 받았을 때 화면 맨 위에 뜨는 안내 */
+.notice { position: fixed; z-index: 6; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; width: max-content; max-width: min(680px, 100% - 20px); padding: 8px 10px 8px 22px; border-radius: 28px; background: #111114; color: #fff; font-size: 16px; line-height: 1.45; box-shadow: 0 14px 40px #0000003d; }
+.notice span { flex: 1 1 200px; margin: 8px 6px 8px 0; }
+.notice button { min-height: 44px; padding: 0 14px; border-radius: 99px; font-size: 15px; color: #c9c9d0; }
+.notice button:not(:last-child) { background: #fff; color: #111114; }
+/* 새 측정이 나왔는지 확인한 결과 한 줄 */
+.state { font-size: 14px; color: var(--sub); }
+.state button { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; color: var(--ink); }
+.under { margin-top: 26px; text-align: center; }
 
 /* 한꺼번에 대답하는 스무 개 */
 .choir { text-align: center; }
@@ -121,6 +130,22 @@ main > section:not(.hero, .talk) { margin-top: clamp(96px, 13vw, 176px); }
 .because { display: grid; gap: 16px; align-content: start; }
 .big { text-wrap: balance; font-size: clamp(20px, 2vw, 26px); font-weight: 750; line-height: 1.42; letter-spacing: -.034em; }
 
+.why h3 { margin-top: 10px; font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+.why .moves { margin: -8px 0 -4px; border-bottom: 1px solid var(--line); }
+.proof { grid-column: 1 / -1; border-block: 1px solid var(--line); }
+.proof summary { display: flex; align-items: center; justify-content: space-between; min-height: 64px; font-size: 18px; font-weight: 700; letter-spacing: -.03em; cursor: pointer; list-style: none; }
+.proof summary::-webkit-details-marker { display: none; }
+.proof summary::after { content: ""; flex: none; width: 10px; height: 10px; margin: -6px 6px 0 16px; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.proof[open] summary::after { transform: rotate(225deg); margin-top: 6px; }
+.proof ul { display: grid; gap: 0 56px; }
+.proof li { padding: 16px 0; border-top: 1px solid var(--line); }
+.proof small { font-size: 14px; color: var(--sub); }
+.proof .mute { font-weight: 650; }
+.proof .told { color: var(--sub); }
+.proof .who2 { margin-top: 2px; font-size: 15px; color: var(--sub); }
+.proof .who2 a { display: inline-block; padding: 5px 0; }
+.proof .src { padding: 14px 0 20px; }
+
 /* 불을 끈 장면들 */
 .stills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(1360px, 100% - 40px); margin: 44px auto 0; }
 .stills .first { grid-column: 1 / -1; }
@@ -131,6 +156,15 @@ main > section:not(.hero, .talk) { margin-top: clamp(96px, 13vw, 176px); }
 .still::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(0deg, #060506f0, #06050600); }
 .cap { position: absolute; z-index: 1; left: 4%; right: 4%; bottom: 5%; display: grid; font-size: max(15px, 5.2cqw); font-weight: 700; line-height: 1.32; letter-spacing: -.022em; color: #fff; text-shadow: 0 0 3px #000, 0 0 6px #000, 0 2px 4px #000, 0 0 20px #000; text-wrap: balance; }
 .first .cap { font-size: clamp(20px, 3.4cqw, 44px); }
+
+/* 영화 끝에 올라가는 이름처럼, 가운데를 맞춰 적습니다 */
+.credits { margin-top: 48px; text-align: center; }
+.credits h3 { font-size: 16px; font-weight: 700; letter-spacing: .3em; text-indent: .3em; }
+.credits dl { margin: 12px 0; }
+.credits dl div { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 22px; }
+.credits dt { text-align: right; color: var(--sub); }
+.credits dd { text-align: left; font-weight: 650; }
+.credits dd a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* 진짜 바코드 */
 .try { display: grid; gap: 40px 72px; align-items: center; }
@@ -145,7 +179,7 @@ main > section:not(.hero, .talk) { margin-top: clamp(96px, 13vw, 176px); }
 .codes b { align-self: start; font-size: 21px; font-weight: 750; letter-spacing: -.035em; }
 
 /* 물건 모음 */
-.shelves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 18px; margin-top: 36px; }
+.shelves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 18px; margin-top: 30px; }
 .shelves a { display: block; text-decoration: none; }
 .pic { display: block; position: relative; width: 100%; aspect-ratio: 5 / 4; overflow: hidden; }
 .pic .stage { position: absolute; top: 0; height: 100%; left: 50%; transform: translateX(-50%); transition: transform .4s; }
@@ -153,6 +187,7 @@ main > section:not(.hero, .talk) { margin-top: clamp(96px, 13vw, 176px); }
 .pic .stage { transform-origin: 50% 80%; }
 .shelves b { display: block; margin-top: 4px; font-size: 18px; font-weight: 700; line-height: 1.35; letter-spacing: -.03em; }
 .shelves span:not(.pic) { font-size: 15px; color: var(--sub); }
+.shelves a + a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--sub); text-decoration: underline; text-decoration-thickness: 1px; }
 
 .week { display: grid; gap: 72px; align-items: start; }
 .week h2 { font-size: clamp(30px, 3.2vw, 42px); }
@@ -282,6 +317,7 @@ footer a, .src a { display: inline-block; padding: 8px 0; }
   .why, .try, .week { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .talk { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center; min-height: min(100svh, 960px); }
   .tell { padding: 40px 52px 40px 0; }
+  .proof ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cast > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; }
   .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-top: 3vh; }
   .cam { max-height: 72dvh; aspect-ratio: 1; }
@@ -297,7 +333,7 @@ footer a, .src a { display: inline-block; padding: 8px 0; }
   .board { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .board button { font-size: 13px; padding-bottom: 10px; }
   .board .hi { margin: 0 -6px; font-size: 11.5px; letter-spacing: -.04em; }
-  .shelves { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 12px; }
+  .shelves { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
   .stills { grid-template-columns: minmax(0, 1fr); width: 100%; gap: 6px; }
   .first .still { aspect-ratio: 16 / 9; }
   .still { border-radius: 0; }
@@ -322,7 +358,8 @@ footer a, .src a { display: inline-block; padding: 8px 0; }
   .topic { min-height: 0; padding-top: 74px; }
   .topic .pitch { padding: 0; }
   .hero.topic .cta { order: 0; margin-top: 22px; padding: 0; }
-  .choir { text-align: left; }
+  .choir, .under { text-align: left; }
+  .credits dl div { gap: 14px; font-size: 15px; line-height: 1.4; }
   .choir .pill { width: 100%; }
   .codes .code { padding: 20px 0; gap: 0 20px; }
   .codes .num { font-size: 13px; letter-spacing: 0; }
@@ -331,6 +368,7 @@ footer a, .src a { display: inline-block; padding: 8px 0; }
   .cast > li { padding: 30px 0; }
   .dock .pill { min-width: 220px; }
 }
+@media (max-width: 599px) { .notice:has(button + button) span { flex-basis: 100%; margin-bottom: 2px; } .notice:has(button + button) { width: 100%; padding: 12px 14px 12px 20px; } .notice button + button { margin-left: 2px; } }
 @media (max-width: 340px) { .hero .cta { gap: 8px; padding-inline: 12px; } .hero .cta .pill { padding: 0 8px; font-size: 16px; gap: 7px; } }
 /* 손가락으로 누르기 쉽게, 이름 링크의 누르는 자리를 48px 이상으로 넓힙니다 */
 .cast h2 a { display: inline-block; margin: -10px 0; padding: 10px 0; }

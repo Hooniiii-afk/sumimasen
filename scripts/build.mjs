@@ -3,11 +3,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { ROUND, barcode, stage, tag } from '../label.js';
-import { SUBS, esc, facts, one, out, punch, talk, verdict } from '../talk.js';
+import { SUBS, brand, esc, facts, one, out, punch, talk, verdict } from '../talk.js';
+import { AGAIN, CHECK, EMPTY } from '../states.js';
 
 const SITE = 'https://hooniiii-afk.github.io/sumimasen/', NAME = '그거 일본 거 아니에요';
 const read = f => JSON.parse(readFileSync(f, 'utf8'));
-const { week, rate, choir, topics } = read('data.json');
+const { week, rate, choir, topics } = read('data.json'), status = read('status.json');
 const origins = read('origins.json'), lines = read('lines.json'), numbers = read('numbers.json');
 const voices = read('voice/index.json'), at = read('img/labels.json');
 const css = readFileSync('style.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '');
@@ -50,9 +51,9 @@ function thing({ ja, line = lineOf(ja), origin = originOf(ja ?? line.find[0]), t
   return {
     id, style, land, home: origin?.home, src: origin?.src, lang: LANG[style] ?? 'ko',
     hi: says?.hi ?? '…', say: says?.say ?? '고향을 아직 못 찾았어요.', mean: says?.mean, voice: voices[says?.id] ? says.id : null, bar: known(ja, line),
-    name: p?.ko ?? line?.tag ?? ja, tag: line?.tag ?? p?.ko ?? ja, ja: ja ?? line?.find?.[0],
-    ...(t && { shelf: { id: t.id, label: t.label }, kind: KIND[t.id] ?? 'box', n: p.n, picks: `${t.total}곳 중 ${p.n}곳이 추천했어요`, jaUrl: jaPage(t.slug), hush: hush(land, p.n, p.told), alcohol: t.alcohol, compared: !!t.korea,
-      ...(t.korea && { koUrl: koPage(p.korea?.key ?? t.korea.key), rank: p.korea?.rank ?? null }),
+    name: p?.ko ?? line?.tag ?? ja, tag: line?.tag ?? p?.ko ?? ja, ja: ja ?? line?.find?.[0], kind: KIND[t?.id ?? line?.shelf] ?? 'box', // 추천에서 빠져도 그림은 남습니다
+    ...(t && { shelf: { id: t.id, label: t.label }, n: p.n, of: t.total, picks: `${t.total}곳 중 ${p.n}곳이 추천했어요`, jaUrl: jaPage(t.slug), e: p.e, week: short(week), hush: hush(land, p.n, p.told), alcohol: t.alcohol, compared: !!t.korea,
+      ...(t.korea && { koUrl: koPage(p.korea?.key ?? t.korea.key), koWeek: short(t.korea.week), rank: p.korea?.rank ?? null }),
       ...(p.korea && { kr: `${p.korea.in ? p.korea.in + ' ' : ''}${p.korea.rank}위${p.korea.near ? '에 같은 브랜드가 있어요' : '예요'}`, moved: moved(p.korea) }) }),
   };
 }
@@ -74,11 +75,12 @@ for (const t of topics) {
   for (const p of t.items) if (p !== first) p.x.hue = left.shift();
 }
 // 합창하는 토너패드. 지난 두 번의 측정에서 이름이 나온 브랜드 전부입니다.
+const rounds = [...choir?.weeks ?? []].sort().map(short).join('과 ');
 const singers = (choir?.members ?? []).map(m => {
   const line = lines.find(l => l.id === m.id), known = things.get(m.id);
   const x = known ?? thing({ ja: m.ja, line });
-  if (!known) Object.assign(x, { kind: 'jar', shelf: { id: 'toner-pad', label: '토너패드' }, n: m.n, picks: `토너패드를 권한 답 ${choir.answers}개 중 ${m.n}개에 나왔어요`, jaUrl: jaPage(choir.slug), ja: '' });
-  if (!known) x.hue = HUES.jar[m.n * 3 % 5];
+  if (!known) Object.assign(x, { kind: 'jar', shelf: { id: 'toner-pad', label: '토너패드' }, n: m.n, picks: `토너패드를 권한 답 ${choir.answers}개 중 ${m.n}개에 나왔어요`, jaUrl: jaPage(choir.slug), e: m.e, week: rounds, ja: '' });
+  if (!known && !STARS.includes(x.id)) x.hue = HUES.jar[m.n * 3 % 5];
   if (!known && line) things.set(x.id, x);
   return { ...x, kind: 'jar' };
 });
@@ -141,9 +143,22 @@ const speaks = t => {
   return [...by].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ');
 };
 const shelves = (root, now) => `<ul class="shelves">${topics.filter(t => t !== now && t.items.length).map(t => `
-    <li><a href="${root}q/${t.id}/"><span class="pic">${photo(t.items[0].x, root, true)}</span><b>${esc(t.label)}</b><span>${speaks(t)}</span></a></li>`).join('')}
+    <li><a href="${root}q/${t.id}/"><span class="pic">${photo(t.items[0].x, root, true)}</span><b>${esc(t.label)}</b><span>${speaks(t).replace(/ (\d)/g, '\u00a0$1')}</span></a>${out(jaPage(t.slug), `AI ${t.total}곳의 답 보기`)}</li>`).join('')}
   </ul>`;
-const noscript = '<noscript><p class="notice wrap">자바스크립트를 켜면 불이 꺼지고 물건이 소리 내어 대답해요. 꺼져 있어도 할 말은 글로 읽을 수 있어요.</p><style>.scanopen,.ask,.add,.cuts,.send,.hear,.lamp{display:none!important}</style></noscript>';
+// 새 측정이 나왔는지 확인한 결과. 평소에는 첫 줄만 보이고, 느리거나 비었거나 오류가 나면 app.js가 맞는 줄로 바꿉니다.
+const state = `<div class="state" id="state" role="status">${Object.entries(CHECK).map(([k, say]) => `<p data-is="${k}"${k === 'ok' ? '' : ' hidden'}><span>${say({ ...status, koWeek })}</span>${AGAIN[k] ? ` <button type="button">${AGAIN[k]}</button>` : ''}</p>`).join('')}</div>`;
+// 답 하나하나를 펼쳐 봅니다. 브랜드마다 GenRank.com의 제품 페이지로 이어집니다.
+const AIS = [[/Claude/, 'Claude'], [/Gemini/, 'Gemini'], [/GPT/, 'ChatGPT'], [/AI Mode/, '구글 AI 모드'], [/AI Overview/, '구글 AI 개요'], [/Copilot/, 'Copilot'], [/Yahoo/, '야후 재팬']];
+const aiName = s => AIS.find(([re]) => re.test(s))?.[1] ?? s;
+const member = new Map((choir?.members ?? []).map((m, i) => [m.id ?? m.ja, out(brand(m.e), esc(singers[i].tag))]));
+const answers = () => [...choir.list].sort((a, b) => a.said - b.said || b.week.localeCompare(a.week)).map(a => `
+      <li><p><b>${aiName(a.ai)}</b> <small>${short(a.week)} 주</small></p><p class="${a.said ? 'told' : 'mute'}">${a.said ? '‘한국’을 말했어요' : '‘한국’을 한 번도 말하지 않았어요'}</p><p class="who2">${a.who.map(id => member.get(id)).join(', ')}</p></li>`).join('');
+// 어느 AI가 '한국'을 한 번이라도 말했는지
+const ais = [...new Set((choir?.list ?? []).map(a => aiName(a.ai)))], tellers = ais.filter(n => choir.list.some(a => a.said && aiName(a.ai) === n));
+const REEL = ['medicube', 'cezanne', 'godiva', 'ohora', 'glenfiddich', 'tough-gummy', 'cigare'];
+// 화면 맨 위에 떠서 나오는 안내. 다시 받기 단추는 app.js가 붙입니다.
+const toast = '<p class="notice" id="notice" role="status" hidden></p>';
+const noscript = '<noscript><p class="box wrap">자바스크립트를 켜면 불이 꺼지고 물건이 소리 내어 대답해요. 꺼져 있어도 할 말은 글로 읽을 수 있어요.</p><style>.scanopen,.ask,.add,.cuts,.send,.hear,.lamp{display:none!important}</style></noscript>';
 
 function homeMain() {
   const moves = movers();
@@ -157,8 +172,12 @@ function homeMain() {
     <div class="set">${stage('shelf', CAST.map(({ seat, x }) => tag(x, at.shelf[seat], ROUND[seat], seat === 'jar')).join('')).replace(/<\/div>$/, `<div class="hits">${hits}</div></div>`)}</div>
     ${SUBS}
   </section>
-  <p class="notice wrap" id="notice" role="status" hidden></p>
+  ${toast}
   ${noscript}
+  <div class="under wrap">
+    <p class="src">일본 AI가 실제로 권한 물건들이에요. 출처: GenRank.com ${CAST.filter(c => c.x.picks).sort((a, b) => at.shelf[a.seat][8] - at.shelf[b.seat][8]).map(({ x }) => out(x.e ? brand(x.e) : x.jaUrl, esc(x.tag))).join(', ')} (${short(week)} 주)</p>
+    ${state}
+  </div>
 
   <section class="mine wrap" id="mine" hidden>
     <div id="seen" hidden><h2 id="seentitle"></h2><ul id="seenlist"></ul></div>
@@ -172,7 +191,7 @@ function homeMain() {
       <button class="pill ask" type="button" disabled>한꺼번에 물어보기</button>
     </div>
     <ul class="board">${singers.map(jar).join('')}</ul>
-    <p class="src">일본 AI가 토너패드로 권한 브랜드를 빠짐없이 모았어요. 출처: ${out(jaPage(choir.slug), 'GenRank.com 일본판')}, ${[...choir.weeks].sort().map(short).join('과 ')} 주 측정</p>
+    <p class="src">일본 AI가 토너패드로 권한 브랜드를 빠짐없이 모았어요. 출처: ${out(jaPage(choir.slug), 'GenRank.com 일본판')}, ${rounds} 주 측정</p>
     ${SUBS}
   </section>
 
@@ -181,17 +200,31 @@ function homeMain() {
     <div class="chat">
       <p class="q"><span lang="ja">${QUOTE.q}</span><small>${QUOTE.qKo}</small></p>
       <blockquote><p lang="ja">${QUOTE.a}</p><small>${QUOTE.aKo}</small></blockquote>
+      <p class="src">출처: ${out(jaPage(choir.slug), 'GenRank.com 일본판의 답 원문')}, 11월 29일 주 Claude의 답에서 옮겼어요.</p>
     </div>
     <div class="because">
       <p class="big">둘 다 한국 브랜드예요. 그런데 이 답에는 ‘한국’이 한 번도 안 나와요.</p>
-      <p>토너패드를 권한 답 ${choir.answers}개 중 <b>${choir.silent}개</b>가 그랬어요. 질문 ${topics.length}개로 넓히면 외국 브랜드를 권한 답 ${heard.all}개 중 <b>${heard.silent}개</b>에 그 나라 이름이 없어요. 그래서 물건에게 직접 물어보기로 했어요.</p>
-      <p class="src">출처: ${out(jaPage(choir.slug), 'GenRank.com 일본판의 답 원문')}, 11월 29일 주 Claude의 답에서 옮겼어요.</p>
+      <p>토너패드를 권한 답 ${choir.answers}개 중 <b>${choir.silent}개</b>가 그랬어요. AI ${ais.length}곳 가운데 ‘한국’을 말한 곳은 ${tellers.length ? `<b>${tellers.join(', ')}</b>뿐이에요` : '하나도 없어요'}.</p>
+      <p>질문 ${topics.length}개로 넓히면 외국 브랜드를 권한 답 ${heard.all}개 중 <b>${heard.silent}개</b>에 그 나라 이름이 없어요. 그래서 물건에게 직접 물어보기로 했어요.</p>
+      <h3>브랜드의 나라를 말하지 않은 답</h3>
+      <ul class="moves">${topics.filter(t => t.heard?.all).sort((a, b) => b.heard.silent - a.heard.silent || a.heard.all - b.heard.all).map(t => `
+        <li><a href="q/${t.id}/">${esc(t.label)}</a>${out(jaPage(t.slug), `${t.heard.all}개 중 <b>${t.heard.silent}개</b>`)}</li>`).join('')}
+      </ul>
+      <p class="src">숫자를 누르면 GenRank.com의 그 질문이 열려요. ${short(week)} 주 측정</p>
     </div>
+    <details class="proof"><summary>토너패드를 권한 답 ${choir.answers}개 하나씩 보기</summary>
+      <ul>${answers()}
+      </ul>
+      <p class="src">출처: ${out(jaPage(choir.slug), 'GenRank.com 일본판')}, ${rounds} 주 측정. 답에 ‘한국(韓国)’이나 ‘K-뷰티’ 같은 말이 한 번이라도 나오면 말한 것으로 셌어요.</p>
+    </details>
   </section>
 
   <section class="reel">
     <div class="wrap"><h2>노란 자막이 없으면<br>한국 거예요</h2><p class="lead">한국말은 번역이 필요 없으니까요. 장면을 누르면 소리 내어 말해요.</p></div>
-    <ul class="stills">${still('medicube', 'first')}${['cezanne', 'godiva', 'ohora', 'glenfiddich', 'tough-gummy', 'cigare'].map(id => still(id)).join('')}</ul>
+    <ul class="stills">${still(REEL[0], 'first')}${REEL.slice(1).map(id => still(id)).join('')}</ul>
+    <div class="credits wrap"><h3>출연</h3><dl>${REEL.map(id => things.get(id)).filter(Boolean).map(x => `
+      <div><dt>${esc(x.name)}</dt><dd>${x.of ? out(x.jaUrl, `일본 AI ${x.of}곳 중 ${x.n}곳 추천`) : '이번 추천에는 없음'}</dd></div>`).join('')}</dl>
+      <p class="src">출처: ${out('https://www.genrank.com/ja-jp', 'GenRank.com 일본판')}, ${short(week)} 주 측정</p></div>
   </section>
 
   <section class="try wrap">
@@ -205,22 +238,24 @@ function homeMain() {
   <section class="wrap" id="shelves">
     <h2>무엇을 사러 가세요?</h2>
     <p class="lead">일본 AI가 많이 권한 제품을 여섯 개씩 모아 뒀어요.</p>
+    <p class="src">출처: GenRank.com 일본판, ${short(week)} 주 측정. 원본은 물건 아래 ‘답 보기’에 있어요.</p>
     ${shelves('')}
   </section>
 
-  <section class="week wrap">${moves.length ? `
-    <div><h2>이번 주 한국에서<br>자리를 옮긴 것</h2>
+  <section class="week wrap">
+    <div><h2>이번 주 한국에서<br>자리를 옮긴 것</h2>${moves.length ? `
     <ul class="moves">${moves.map(({ t, p, k }) => `
       <li><a href="p/${p.x.id}/">${esc(p.ko)}</a>${out(koPage(k.key ?? t.korea.key), `${k.prev}위 <i aria-hidden="true">→</i> <b>${k.rank}위</b>`)}</li>`).join('')}
-    </ul>
-    <p class="src">출처: GenRank.com 한국판, ${day(koWeek)} 주 측정. 월요일마다 바뀌어요.</p></div>` : ''}
+    </ul>` : `
+    <p class="lead">${EMPTY.moves}</p>`}
+    <p class="src">출처: ${out('https://www.genrank.com/ko-kr', 'GenRank.com 한국판')}, ${day(koWeek)} 주 측정. 월요일마다 바뀌어요.</p></div>
     <div class="pre"><h2>비행기 타기 전에<br>받아 두세요</h2><p class="lead">목소리와 그림을 미리 받아 두면, 매장에서 인터넷이 안 돼도 물건이 대답해요.</p><button class="pill soft" id="keep" type="button" disabled>미리 받아 두기</button><p class="src" id="keepsay" role="status"></p></div>
   </section>`;
 }
 
 function topicMain(t) {
   const list = t.items.map(p => p.x), sure = list.filter(x => x.land), away = sure.filter(x => x.land !== '일본');
-  const lead = !list.length ? '이번 측정에는 추천 결과가 없어요. 다른 것을 골라 보세요.'
+  const lead = !list.length ? EMPTY.topic
     : away.length ? `일본 AI가 많이 권한 ${list.length}개 중 ${away.length}개는 일본말로 대답하지 않아요.` : `일본 AI가 많이 권한 ${list.length}개가 ${sure.length === list.length ? '모두 ' : ''}일본말로 대답해요.`;
   const korea = t.korea ? list.filter(x => x.kr).length : 0;
   return `<section class="hero topic scene" id="hero" data-cast="${list.map(x => x.id).join(' ')}">
@@ -233,7 +268,7 @@ function topicMain(t) {
     <div class="set">${photo(list[0], '../../')}</div>
     ${SUBS}` : ''}
   </section>
-  <p class="notice wrap" id="notice" role="status" hidden></p>
+  ${toast}
   ${noscript}
   <ul class="cast wrap">${list.map(x => { const [short, more] = verdict(x); return `
     <li id="${x.id}"><button class="pic" type="button" data-id="${x.id}" aria-label="${esc(x.name)}에게 말 걸기">${photo(x, '../../', true)}</button>
@@ -242,16 +277,18 @@ function topicMain(t) {
       <p class="verdict"><b>${short}</b> ${more}</p>${facts(x)}
       <div class="acts"><button class="add" type="button" data-id="${x.id}" disabled>담기</button></div></div></li>`; }).join('')}
   </ul>
-  <p class="src wrap">출처: ${out(jaPage(t.slug), 'GenRank.com 일본판')}, ${day(week)} 주 측정. AI ${t.total}곳이 많이 권한 순서예요.${t.korea ? `<br>비교: ${out(koPage(t.korea.key), `GenRank.com 한국판 ${esc(t.korea.name)}`)}, ${day(t.korea.week)} 주 측정` : '<br>한국판에는 이 종류의 순위가 없어서 맞춰 보지 못했어요.'}</p>
+  <p class="src wrap">출처: ${out(jaPage(t.slug), 'GenRank.com 일본판')}, ${day(week).replace(/월 /, '월\u00a0')} 주 측정.${t.items.length ? ` AI ${t.total}곳이 많이 권한 순서예요.` : ''}${t.korea ? `<br>비교: ${out(koPage(t.korea.key), `GenRank.com 한국판 ${esc(t.korea.name)}`)}, ${day(t.korea.week).replace(/월 /, '월\u00a0')} 주 측정` : '<br>한국판에는 이 종류의 순위가 없어서 맞춰 보지 못했어요.'}</p>
+  <div class="wrap">${state}</div>
   <section class="wrap" id="shelves"><h2>다른 것도 물어보기</h2>${shelves('../../', t)}</section>`;
 }
 
 function thingMain(x) {
   const t = topics.find(t => t.id === x.shelf?.id), others = (t ? t.items.map(p => p.x) : []).filter(o => o.id !== x.id && o.land);
   return `${talk(x, '../../', at, 'h1')}
-  <p class="notice wrap" id="notice" role="status" hidden></p>
+  ${toast}
   ${noscript}
-  <p class="src wrap">${x.picks ? `출처: ${out(x.jaUrl, 'GenRank.com 일본판')}, ${day(week)} 주 측정${x.compared ? `. 비교: ${out(x.koUrl, '한국판')}, ${day(koWeek)} 주 측정` : ''}.` : '이번 측정에서는 추천에 나오지 않았어요.'} 그림은 실제 포장이 아니에요. 말은 저희가 지었고 목소리는 합성 음성이에요.</p>
+  <div class="wrap">${state}</div>
+  <p class="src wrap">${x.picks ? '' : `${EMPTY.thing} 지난 결과는 ${out('https://www.genrank.com/ja-jp', 'GenRank.com 일본판')}에 있어요. `}그림은 실제 포장이 아니에요. 말은 저희가 지었고 목소리는 합성 음성이에요.</p>
   ${others.length ? `<section class="wrap" id="shelves"><h2>같이 권한 것</h2><ul class="shelves">${others.map(o => `<li><a href="../${o.id}/"><span class="pic">${photo(o, '../../', true)}</span><b>${esc(o.name)}</b><span>${verdict(o)[0]}</span></a></li>`).join('')}</ul></section>` : ''}`;
 }
 
@@ -283,7 +320,7 @@ function page({ path = '', title, about, image, main, cls = '' }) {
 <link rel="stylesheet" href="${font}packages/pretendard-jp/dist/web/variable/pretendardvariable-jp-dynamic-subset.min.css">
 <style>${css}</style>
 </head>
-<body class="${cls}" data-week="${week}" data-koweek="${koWeek}" data-rate="${esc(JSON.stringify(rate))}">
+<body class="${cls}" data-week="${week}" data-koweek="${koWeek}" data-checked="${status.checked}" data-rate="${esc(JSON.stringify(rate))}">
 <header class="top">
   <a class="logo" href="${root}">${mark}<span>${NAME}</span></a>
   <button id="sound" type="button" aria-pressed="true" disabled>소리 켬</button>

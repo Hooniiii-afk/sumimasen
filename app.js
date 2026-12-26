@@ -1,6 +1,7 @@
 import { ROUND, WIDE, bars, draw, layout, size, spaced, strips, tag, voice } from './label.js';
 import { cues, esc, one, talk } from './talk.js';
 import { scanner } from './scan.js';
+import { CHECK, LOAD, RATE, day } from './states.js';
 
 const root = new URL('.', import.meta.url), html = document.documentElement, $ = id => document.getElementById(id), all = (q, from = document) => [...from.querySelectorAll(q)];
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -11,12 +12,22 @@ const store = {
 };
 const pop = d => { if (!d.open) d.showModal(); d.focus({ preventScroll: true }); };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function notice(text) { $('notice').textContent = text; $('notice').hidden = !text; }
-const LOST = '제품 목록을 못 받았어요. 인터넷을 확인하고 다시 눌러 주세요.';
+// 화면 맨 위에 뜨는 안내. again을 주면 '다시 받기' 단추가 붙고, 누르면 하던 일을 이어서 합니다.
+function notice(text = '', again) {
+  const button = (textContent, onclick) => el('button', { type: 'button', textContent, onclick });
+  $('notice').replaceChildren(...(text ? [el('span', { textContent: text }), ...(again ? [button('다시 받기', () => { notice(); again(); })] : []), button('닫기', () => notice())] : []));
+  $('notice').hidden = !text;
+}
 
 // ---- 자료. 한 번 받으면 다시 받지 않고, 못 받았으면 다음에 누를 때 다시 받습니다.
 const once = path => { let p; return () => p ??= fetch(new URL(path, root), { signal: AbortSignal.timeout(15000) }).then(r => { if (!r.ok) throw new Error(path); return r.json(); }).catch(e => { p = null; throw e; }); };
 const getThings = once('things.json'), getVoices = once('voice/index.json');
+// 3초가 넘으면 느리다고 알리고, 못 받으면 까닭과 다시 받을 단추를 보여 줍니다.
+async function need(get, again, lost = LOAD.list, say = notice) {
+  let slow = false;
+  const timer = setTimeout(() => { slow = true; say(LOAD.slow); }, 3000);
+  try { const data = await get(); if (slow) say(''); return data; } catch { say(lost, again); return null; } finally { clearTimeout(timer); }
+}
 
 // ---- 소리
 let sound = store.get('sumimasen-sound') !== 'off', turn = 0, blocked = false, booth;
@@ -216,11 +227,13 @@ function why(scene) {
 
 // ---- 첫 화면: 카메라가 다섯 물건을 하나씩 비추며 묻습니다.
 let at = null;
-async function load(scene) {
-  try { const data = await getThings(); at = data.at; return data; } catch { hush(); notice(LOST); return null; }
+async function load(again) {
+  const data = await need(getThings, again);
+  if (data) at = data.at; else hush();
+  return data;
 }
 async function tour(scene) {
-  const live = begin(), data = await load(scene), ids = scene.dataset.tour.split(' ');
+  const live = begin(), data = await load(() => tour(scene)), ids = scene.dataset.tour.split(' ');
   if (!data || !live()) return;
   fetchClips(ids);
   if (!await lightsOff(scene, live)) return;
@@ -238,12 +251,13 @@ async function tour(scene) {
     if (!live()) return;
   }
   hush();
+  if (blocked === 'net') notice(LOAD.mute, () => tour(scene));
   const away = ids.filter(id => data.things[id].land !== '일본').length;
   scene.querySelector('.lead').textContent = `다섯 중 ${['', '하나', '둘', '셋', '넷', '다섯'][away]}은 일본 거 아니에요. 이제 손에 든 물건을 비춰 보세요.`;
 }
 // ---- 선반 화면: 같은 자리에 여섯 개가 차례로 섭니다.
 async function casting(scene) {
-  const live = begin(), data = await load(scene);
+  const live = begin(), data = await load(() => casting(scene));
   if (!data || !live()) return;
   const list = scene.dataset.cast.split(' ').map(id => data.things[id]).filter(Boolean), kind = list[0].kind, st = scene.querySelector('.stage'), svg = st.querySelector('svg');
   const put = x => { svg.innerHTML = tag(x, at[kind], ROUND[kind]); st.style.setProperty('--h', `${x.hue ?? 0}deg`); };
@@ -265,6 +279,7 @@ async function casting(scene) {
   put(list[0]);
   if (!done) return;
   hush();
+  if (blocked === 'net') notice(LOAD.mute, () => casting(scene));
   scene.querySelector('.lead').textContent = `${list.length}개에게 물었더니 ${count(n)}였어요.`;
 }
 const TALKS = { ko: '한국말', ja: '일본말', fr: '프랑스말', be: '벨기에말', ch: '스위스말', sc: '스코틀랜드말', us: '미국말', by: '두 나라 말' };
@@ -273,9 +288,8 @@ const count = n => [...n].sort((a, b) => b[1] - a[1]).map(([k, c]) => `${k} ${c}
 async function chorus(scene) {
   const live = begin(), board = scene.querySelector('.board'), seats = all('li', board), n = new Map();
   fetchClips(['choir']);
-  const v = await getVoices().catch(() => null);
-  if (!live()) return;
-  if (!v) return notice('목소리를 못 받았어요. 인터넷을 확인하고 다시 눌러 주세요.');
+  const v = await need(getVoices, () => chorus(scene), LOAD.voice);
+  if (!v || !live()) return;
   const r = board.getBoundingClientRect();
   scrollBy({ top: r.top + r.height / 2 - innerHeight * .46, behavior: 'instant' });
   if (!await lightsOff(scene, live)) return;
@@ -345,7 +359,7 @@ function show(x, live) {
   act(scene, x);
 }
 async function open(id) {
-  const data = await load();
+  const data = await load(() => open(id));
   if (data?.things[id]) show(data.things[id]);
 }
 $('talkclose').onclick = () => $('talk').close();
@@ -357,7 +371,7 @@ document.addEventListener('click', async e => {
   if (!t || t.matches('.lamp')) return;
   if (t.matches('.code')) return answer(t.dataset.code);
   if (!t.matches('.hear, .set')) return open(t.dataset.id ?? t.closest('[data-id]').dataset.id);
-  const scene = t.closest('.scene'), data = await load(), x = $('talk').contains(t) ? shown : data?.things[scene.dataset.id];
+  const scene = t.closest('.scene'), data = await load(() => t.click()), x = $('talk').contains(t) ? shown : data?.things[scene.dataset.id];
   if (x) act(scene, x);
 });
 // 불이 꺼진 동안 화면을 굴리거나 창 크기를 바꾸면 불부터 켭니다.
@@ -500,7 +514,7 @@ async function send(b, data) {
 document.addEventListener('click', async e => {
   const b = e.target.closest('.cuts, .send');
   if (!b) return;
-  const data = await load(), x = $('talk').contains(b) ? shown : data?.things[b.closest('.scene').dataset.id];
+  const data = await load(() => b.click()), x = $('talk').contains(b) ? shown : data?.things[b.closest('.scene').dataset.id];
   if (!x) return;
   if (b.matches('.send')) return send(b, sent(x));
   b.disabled = true;
@@ -548,8 +562,9 @@ function whose(code, { things, codes, numbers }) {
   return { ...link, number: true, lang: 'ko', hi: '…', say: own ? '가게에서 따로 붙인 번호라서 고향을 몰라요.' : book ? '저는 책이나 잡지예요. 표지에 적힌 나라를 보세요.' : '어느 나라에서 받은 번호인지 모르겠어요.' };
 }
 async function answer(code, mine, live) {
-  let data;
-  try { data = await getThings(); at = data.at; } catch { scan.stop(); return $('scan').open ? scan.bad('제품 목록을 못 받았어요. 인터넷을 확인하고 다시 해 주세요.') : notice(LOST); }
+  const inside = $('scan').open, data = await need(getThings, () => answer(code, mine, live), LOAD.list, inside ? text => scan.bad(text) : notice);
+  if (!data) return scan.stop();
+  at = data.at;
   const x = whose(code, data);
   if (mine && x.land && !x.number) {
     x.mine = true;
@@ -568,7 +583,7 @@ $('scanclose').onclick = () => $('scan').close();
 // ---- 담은 것. 순위가 바뀌어도 남도록 이름까지 저장합니다.
 const koWeek = document.body.dataset.koweek;
 let cart = [];
-const saveCart = () => { if (!store.set('sumimasen-cart', cart)) notice('이 브라우저에는 담은 것이 저장되지 않아요. 창을 닫기 전에 다 보세요.'); };
+const saveCart = () => { if (!store.set('sumimasen-cart', cart)) notice(LOAD.store); };
 function drawAdds() {
   for (const b of all('.add')) {
     const on = cart.some(p => p.id === b.dataset.id);
@@ -600,8 +615,8 @@ document.addEventListener('click', async e => {
   const id = b.dataset.id;
   if (cart.some(p => p.id === id)) cart = cart.filter(p => p.id !== id);
   else {
-    const x = (await getThings().catch(() => null))?.things[id];
-    if (!x) return notice('제품 목록을 못 받았어요. 인터넷을 확인하고 다시 눌러 주세요.');
+    const x = (await need(getThings, () => b.click()))?.things[id];
+    if (!x) return;
     cart = [...cart, { id, ko: x.name, ja: x.ja, rank: x.rank ?? null, week: koWeek, ...(x.alcohol && { alcohol: 1 }) }];
   }
   saveCart(); drawAdds();
@@ -631,7 +646,7 @@ function drawRate() {
   const [, m, d] = rate.date.split('-').map(Number);
   $('ratenote').textContent = `100엔 = ${won(rate.krw * 100)} (${m}월 ${d}일 환율). 카드 수수료는 빠져 있어요.`;
   $('ratestate').hidden = rateState === 'ok';
-  $('ratestate').textContent = rateState === 'wait' ? '오늘 환율을 받는 중이에요. 그동안 저장해 둔 환율로 계산해요.' : `오늘 환율을 못 받았어요. ${m}월 ${d}일 환율로 계산했어요.`;
+  $('ratestate').textContent = RATE[rateState === 'wait' ? 'slow' : 'fail'](`${m}월 ${d}일`);
   $('retry').hidden = rateState !== 'fail';
 }
 async function loadRate() {
@@ -684,7 +699,7 @@ if ($('keep') && 'serviceWorker' in navigator && 'caches' in window) {
   $('keep').disabled = false;
   $('keep').onclick = async () => {
     $('keep').disabled = true;
-    const list = ['./', 'app.js', 'scan.js', 'talk.js', 'label.js', 'icon.svg', 'things.json', 'voice/index.json', 'vendor/barcode-detector.js', 'vendor/zxing_reader.wasm', ...all('.shelves a').map(a => a.getAttribute('href'))];
+    const list = ['./', 'app.js', 'scan.js', 'talk.js', 'label.js', 'states.js', 'icon.svg', 'things.json', 'voice/index.json', 'vendor/barcode-detector.js', 'vendor/zxing_reader.wasm', ...all('.shelves a:first-child').map(a => a.getAttribute('href'))];
     let got = 0;
     try {
       const [v, data] = await Promise.all([getVoices(), getThings()]);
@@ -699,11 +714,30 @@ if ($('keep') && 'serviceWorker' in navigator && 'caches' in window) {
   };
 } else if ($('keep')) $('keepsay').textContent = '이 브라우저에서는 미리 받아 둘 수 없어요.';
 
+// ---- 새 측정이 나왔는지 확인하기. status.json에는 GenRank.com API를 마지막으로 부른 날과 그 결과가 있습니다.
+// 느리거나, 결과가 비었거나, 오류가 났으면 출처 아래 줄에 알리고 저장해 둔 결과를 그대로 보여 줍니다.
+const here = { week: document.body.dataset.week, koWeek, checked: document.body.dataset.checked };
+function tell(is, s = here) {
+  for (const p of all('#state p')) {
+    p.hidden = p.dataset.is !== is;
+    if (!p.hidden) p.firstElementChild.textContent = CHECK[is]({ ...s, koWeek });
+  }
+}
+async function check() {
+  const late = setTimeout(() => tell('slow'), 4000), old = (w, days) => w && Date.now() - new Date(w) > days * 864e5;
+  try {
+    const r = await fetch(new URL('status.json', root), { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(r.status);
+    const s = await r.json();
+    tell(s.week > here.week || s.koWeek > koWeek ? 'fresh' : !s.ok ? 'error' : old(koWeek, 28) || old(here.week, 45) ? 'old' : s.empty?.length ? 'empty' : 'ok', s);
+  } catch { tell('fail'); } finally { clearTimeout(late); }
+}
+for (const b of all('#state button')) b.onclick = () => b.parentElement.dataset.is === 'fresh' ? location.reload() : check();
+check();
+
 // ---- 알림
-if (Date.now() - new Date(document.body.dataset.week) > 45 * 864e5) notice('측정한 지 45일이 넘은 결과예요. 지금 순위는 출처에서 확인해 주세요.');
-else if (koWeek && Date.now() - new Date(koWeek) > 28 * 864e5) notice('한국판 새 순위를 4주 넘게 못 받았어요. 지금 순위는 출처에서 확인해 주세요.');
-addEventListener('offline', () => notice('인터넷이 끊겼어요. 이미 받은 목소리와 담은 것은 그대로 쓸 수 있어요.'));
-addEventListener('online', () => notice(''));
+addEventListener('offline', () => notice(LOAD.offline));
+addEventListener('online', () => { notice(); check(); });
 addEventListener('pageshow', e => { if (e.persisted) loadCart(); }); // 뒤로 가기로 돌아왔을 때
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 loadCart();

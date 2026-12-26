@@ -3,6 +3,7 @@ import { ROUND, stage, tag } from './label.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 export const out = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`;
+export const brand = slug => `https://www.genrank.com/ja-jp/e/${encodeURIComponent(slug)}`;
 export const search = name => `https://search.naver.com/search.naver?query=${encodeURIComponent(name + ' 가격')}`;
 export const one = s => s.replace('\n', ' ');
 
@@ -52,6 +53,8 @@ export function facts(x) {
   else if (x.compared) row('한국판', out(x.koUrl, '순위에 없어요'));
   return `<dl class="facts">${rows.join('')}</dl>`;
 }
+// 숫자가 나온 GenRank.com 페이지와 측정 주
+export const source = x => !x.picks ? '' : `<p class="src">출처: GenRank.com ${out(x.jaUrl, `${esc(x.shelf.label)} 질문`)}${x.e ? `, ${out(brand(x.e), '이 제품')}` : ''} (${x.week} 주)${x.koUrl ? `, ${out(x.koUrl, '한국판 순위')} (${x.koWeek} 주)` : ''}</p>`;
 
 // ---- 불이 꺼지면 나오는 자막과, 불을 다시 켜는 단추
 // 자막 가운데 가장 남는 한마디
@@ -69,6 +72,7 @@ export function talk(x, root, at, h = 'h2') {
     <p class="more">${more}</p>
     <div class="script"><button class="hear" type="button" aria-label="${x.voice ? '다시 듣기' : '말 걸기'}">${play}</button><blockquote><p lang="${esc(x.lang)}" dir="auto">${esc(one(x.hi))} ${esc(x.say)}</p>${x.mean ? `<p class="mean">${esc(x.mean)}</p>` : ''}</blockquote></div>
     ${facts(x)}
+    ${source(x)}
     <div class="acts">${x.number ? out(search(x.code), '번호로 찾아보기') : `<button class="add" type="button" data-id="${esc(x.id)}">담기</button>${out(search(x.name), '한국 가격 찾기')}`}${x.land ? '<button class="cuts" type="button">자막 세 컷 만들기</button>' : ''}${x.number ? '' : '<button class="send" type="button">친구에게 보내기</button>'}</div>
     <p class="fine">${x.number ? '번호 앞자리로 등록한 나라를 찾았어요.' : x.land ? `고향은 브랜드가 태어난 곳이에요. 만든 공장은 다를 수 있어요.${x.shelf ? ` <a href="${root}q/${x.shelf.id}/">${esc(x.shelf.label)} 더 보기</a>` : ''}` : ''}</p>
   </div>
