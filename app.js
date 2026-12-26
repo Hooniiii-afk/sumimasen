@@ -169,7 +169,7 @@ async function speak(x, lines, { live, short, cue }) {
     const who = speechSynthesis.getVoices().find(s => s.lang.replace('_', '-').startsWith(x.lang.split('-')[0]));
     if (who) { const u = new SpeechSynthesisUtterance(`${one(x.hi)} ${x.say}`); Object.assign(u, { voice: who, lang: who.lang }); u.onend = () => { spoken = 'end'; }; speechSynthesis.speak(u); spoken = 'on'; }
   }
-  const time = await play(v ? x.voice : null), end = v ? short ? v.h : v.d : (short ? 1.2 : 1.2 + x.say.length * .1);
+  const time = await play(v ? x.voice : null), end = v ? short ? v.h - .08 : v.d : (short ? 1.2 : 1.2 + x.say.length * .1);
   let now = -1;
   for (let t = 0; live() && (spoken === 'on' ? t < 14 : t < end); await frame()) {
     t = time();
@@ -177,6 +177,7 @@ async function speak(x, lines, { live, short, cue }) {
     if (i > now) cue(list[now = i], i, list.length);
     for (const e of lines) wave(e, v ? s => loud(v, s) : quiet ? () => 0 : murmur, t, Math.max(0, 1 - t / .16));
   }
+  if (short && v && live()) audio.pause(); // 인사만 할 때는 다음 말이 나오기 전에 멈춥니다
   if (live()) settle();
   return live();
 }
