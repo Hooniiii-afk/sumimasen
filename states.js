@@ -10,7 +10,7 @@ export const CHECK = {
   fail: s => `새 측정이 나왔는지 확인하지 못했어요. 저장해 둔 ${day(s.koWeek)} 주 결과예요.`,
   error: s => `${day(s.checked)}에 GenRank.com API가 ${s.error === 'slow' ? '답을 안 해서' : s.error === 'empty' ? '빈 결과를 보내서' : s.error > 0 ? `오류(${s.error})를 내서` : '연결되지 않아서'} 새 측정을 못 받았어요. ${day(s.koWeek)} 주 결과를 보여 드려요.`,
   empty: s => `이번 측정은 ${s.empty?.length ? s.empty.join(', ') : '일부 질문'}의 결과가 비어 있어요. 다른 것을 골라 보세요.`,
-  old: s => `${day(s.koWeek)} 주 뒤로 새 측정을 못 받은 오래된 결과예요. 지금 순위는 출처에서 확인해 주세요.`,
+  old: s => `${day(s.checked)} 뒤로 새 측정을 확인하지 못했어요. ${day(s.koWeek)} 주 결과를 보여 드려요.`,
 };
 export const AGAIN = { fresh: '새로고침', slow: '다시 확인', fail: '다시 확인', error: '다시 확인' };
 

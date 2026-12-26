@@ -724,12 +724,12 @@ function tell(is, s = here) {
   }
 }
 async function check() {
-  const late = setTimeout(() => tell('slow'), 4000), old = (w, days) => w && Date.now() - new Date(w) > days * 864e5;
+  const late = setTimeout(() => tell('slow'), 4000), old = w => w && Date.now() - new Date(w) > 14 * 864e5; // 월요일마다 확인하니 2주가 넘으면 멈춘 것입니다
   try {
     const r = await fetch(new URL('status.json', root), { cache: 'no-store', signal: AbortSignal.timeout(15000) });
     if (!r.ok) throw new Error(r.status);
     const s = await r.json();
-    tell(s.week > here.week || s.koWeek > koWeek ? 'fresh' : !s.ok ? 'error' : old(koWeek, 28) || old(here.week, 45) ? 'old' : s.empty?.length ? 'empty' : 'ok', s);
+    tell(s.week > here.week || s.koWeek > koWeek ? 'fresh' : !s.ok ? 'error' : old(s.checked) ? 'old' : s.empty?.length ? 'empty' : 'ok', s);
   } catch { tell('fail'); } finally { clearTimeout(late); }
 }
 for (const b of all('#state button')) b.onclick = () => b.parentElement.dataset.is === 'fresh' ? location.reload() : check();
