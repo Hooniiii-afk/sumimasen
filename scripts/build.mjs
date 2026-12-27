@@ -158,7 +158,7 @@ const ais = [...new Set((choir?.list ?? []).map(a => aiName(a.ai)))], tellers = 
 const REEL = ['medicube', 'cezanne', 'godiva', 'ohora', 'glenfiddich', 'tough-gummy', 'cigare'];
 // 화면 맨 위에 떠서 나오는 안내. 다시 받기 단추는 app.js가 붙입니다.
 const toast = '<p class="notice" id="notice" role="status" hidden></p>';
-const noscript = '<noscript><p class="box wrap">자바스크립트를 켜면 불이 꺼지고 물건이 소리 내어 대답해요. 꺼져 있어도 할 말은 글로 읽을 수 있어요.</p><style>.scanopen,.ask,.add,.cuts,.send,.hear,.lamp{display:none!important}</style></noscript>';
+const noscript = '<noscript><p class="box wrap">자바스크립트를 켜면 불이 꺼지고 물건이 소리 내어 대답해요. 꺼져 있어도 할 말은 글로 읽을 수 있어요.</p><style>.scanopen,.ask,.add,.cuts,.send,.hear,.price,.lamp{display:none!important}</style></noscript>';
 
 function homeMain() {
   const moves = movers();
@@ -166,7 +166,7 @@ function homeMain() {
   return `<section class="hero scene" id="hero" data-tour="${CAST.map(c => c.x.id).join(' ')}">
     <div class="pitch">
       <h1>바코드를 비추면<br>물건이 고향 말로 <br class="m">대답해요</h1>
-      <p class="lead">일본 매장에서 계산하기 전에 물어보세요. 겉만 봐서는 모르던 고향이 들려요.</p>
+      <p class="lead">일본 매장에서 계산하기 전에 물어보세요. 지금은 아래 물건을 눌러도 바로 대답해요.</p>
     </div>
     <div class="cta"><button class="pill scanopen" type="button" disabled>${scan}바코드 비추기</button><button class="pill soft ask" type="button" disabled>너희, 일본 거야?</button></div>
     <div class="set">${stage('shelf', CAST.map(({ seat, x }) => tag(x, at.shelf[seat], ROUND[seat], seat === 'jar')).join('')).replace(/<\/div>$/, `<div class="hits">${hits}</div></div>`)}</div>
@@ -179,6 +179,11 @@ function homeMain() {
     ${state}
   </div>
 
+  <section class="again wrap" id="nothing">
+    <h2>물어볼 때마다 여기에 쌓여요</h2>
+    <p class="lead">아직 비춘 것이 없어요. 가게를 돌며 비추면 “5개 중 3개는 일본 거 아니에요”처럼 세어 드려요. 담아 둔 것은 월요일마다 바뀌는 한국판 순위와 비교해 드려요.</p>${moves[0] ? `
+    <p class="src">이번 주에는 ${esc(moves[0].p.ko)} 순위가 ${moves[0].p.korea.prev}위에서 ${moves[0].p.korea.rank}위로 바뀌었어요. 출처: ${out(koPage(moves[0].p.korea.key ?? moves[0].t.korea.key), 'GenRank.com 한국판')}, ${short(koWeek)} 주</p>` : ''}
+  </section>
   <section class="mine wrap" id="mine" hidden>
     <div id="seen" hidden><h2 id="seentitle"></h2><ul id="seenlist"></ul></div>
     <div id="saved" hidden><h2>담아 둔 것</h2><p class="src">${day(koWeek)} 주 한국판 순위와 비교했어요.</p><ul id="savedlist"></ul></div>
@@ -352,7 +357,7 @@ function page({ path = '', title, about, image, main, cls = '' }) {
 <dialog id="talk" tabindex="-1" aria-label="물건의 대답">
   <div class="bar2"><p id="tally" role="status"></p><button id="talkclose" type="button">닫기</button></div>
   <div id="talkbody"></div>
-  <div class="dock"><button class="pill" id="again" type="button">${scan}다른 바코드</button></div>
+  <div class="dock"><button class="pill price" id="dockprice" type="button" hidden>가격 비교</button><button class="pill" id="again" type="button">${scan}다른 바코드</button></div>
 </dialog>
 <dialog id="cut" tabindex="-1" aria-label="자막 세 컷">
   <div class="bar2"><h2>자막 세 컷</h2><button id="cutclose" type="button">닫기</button></div>

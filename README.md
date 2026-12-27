@@ -6,6 +6,24 @@
 - 써 보기: https://hooniiii-afk.github.io/sumimasen/
 - 시연 영상과 심사평: https://www.genrank.com/ko-kr/contest/works/dev/0468
 
+## 실행 방법
+
+Node.js 20.6 이상과 Python이 필요합니다.
+
+1. `.env.example`을 `.env`로 복사하고 [GenRank API 키](https://www.genrank.com/api-key)를 넣습니다. `.env`는 GitHub에 올라가지 않습니다.
+2. `node --env-file=.env scripts/fetch.mjs`: 데이터를 받아 화면까지 만듭니다. API 한도(1분 30건)에 맞춰 받아서 1~2분 걸립니다.
+3. `python -m http.server 4173`을 실행하고 http://localhost:4173 을 엽니다.
+
+키 없이 화면만 다시 만들려면 `node scripts/build.mjs`를 실행합니다. 매주 자동으로 바꾸려면 저장소의 Settings > Secrets and variables > Actions에 `GENRANK_API_KEY`를 넣습니다.
+
+## 쓴 GenRank.com API 경로
+
+- `GET /api/v2/questions/results` (일본판 답과 권한 제품)
+- `GET /api/v2/questions/{slug}/history`, `GET /api/v2/questions/{slug}/results` (토너패드 질문의 지난번 답)
+- `GET /api/v2/categories/{key}/rankings` (한국판 순위와 지난주 순위)
+
+응답은 저장해 두고 쓰며, `.github/workflows/refresh.yml`이 매주 월요일 새 측정을 받아 화면을 다시 만듭니다. 어디에 쓰는지는 아래 "API를 어디에 쓰나"에 있습니다.
+
 ## 왜 만들었나
 
 일본 AI에게 토너패드를 물으면 "일리윤(イリュン)이나 VT 같은 시카 패드가 정석입니다"라고 답합니다. 둘 다 한국 브랜드인데, 그 답에는 '한국'이 한 번도 나오지 않습니다. 가타카나로 적힌 상표만 봐서는 여행자도 알 수 없습니다.
@@ -24,7 +42,7 @@
 
 1. "바코드 비추기"를 누르고 손에 든 제품을 비춥니다. 불이 꺼지고, 카메라에 비친 **진짜 바코드의 막대가 목소리에 맞춰 움직이며** 대답합니다.
 2. 불이 켜지면 "일본 거 아니에요. 한국 가격부터 보세요." 같은 답과 근거(고향, 일본 AI 추천 수, 한국판 순위)가 남습니다.
-3. "담기"를 누르고 매장 가격을 넣으면 오늘 환율로 "한국이 639원 싸요. 내려놓으세요."처럼 알려주고, 면세 한도도 계산합니다.
+3. 대답과 함께 나오는 "가격 비교"를 누르고 두 나라 가격을 넣으면 오늘 환율로 "한국이 639원 싸요. 내려놓으세요."처럼 알려주고, 면세 한도도 계산합니다.
 4. 살 것은 일본어 카드를 직원에게 보여주거나 소리로 들려줍니다.
 
 물건이 손에 없으면 첫 화면의 "너희, 일본 거야?", 장면 7개, 진짜 바코드 3개, 선반 14개로 해 볼 수 있습니다.
@@ -44,7 +62,7 @@
 
 나라를 말했는지는 답 원문(`response_text`)에서 셉니다. 나라 이름이나 그 나라를 가리키는 말(`韓国`, `K-beauty`, `スコッチ` 등)이 답 어디에든 있으면 말한 것으로 칩니다. 세는 규칙은 `scripts/fetch.mjs`의 `SAYS`에 있고, 숫자는 새 측정 때마다 `scripts/build.mjs`가 다시 셉니다.
 
-## 쓴 GenRank.com API
+## API를 어디에 쓰나
 
 | 부른 곳 | 어디에 쓰나 |
 |---|---|
@@ -143,16 +161,6 @@
 - 환율: [Frankfurter](https://frankfurter.dev) (유럽중앙은행 기준), 면세 한도: [관세청](https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=829&mi=2842)
 - 바코드 판독기: [barcode-detector](https://github.com/Sec-ant/barcode-detector) 3.2.6, zxing-wasm 3.1.9 (MIT)
 - 목소리: Supertonic 3 (코드 MIT, 모델 OpenRAIL-M), 글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License)
-
-## 실행 방법
-
-Node.js 20.6 이상과 Python이 필요합니다.
-
-1. `.env.example`을 `.env`로 복사하고 [GenRank API 키](https://www.genrank.com/api-key)를 넣습니다. `.env`는 GitHub에 올라가지 않습니다.
-2. `node --env-file=.env scripts/fetch.mjs`: 데이터를 받아 화면까지 만듭니다. API 한도(1분 30건)에 맞춰 받아서 1~2분 걸립니다.
-3. `python -m http.server 4173`을 실행하고 http://localhost:4173 을 엽니다.
-
-키 없이 화면만 다시 만들려면 `node scripts/build.mjs`를 실행합니다. 매주 자동으로 바꾸려면 저장소의 Settings > Secrets and variables > Actions에 `GENRANK_API_KEY`를 넣습니다.
 
 ## 파일
 

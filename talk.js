@@ -71,6 +71,7 @@ export function talk(x, root, at, h = 'h2') {
     <${h}><span class="who">${esc(x.name ?? `번호 ${x.code}`)}</span> ${short}</${h}>
     <p class="more">${more}</p>
     <div class="script"><button class="hear" type="button" aria-label="${x.voice ? '다시 듣기' : '말 걸기'}">${play}</button><blockquote><p lang="${esc(x.lang)}" dir="auto">${esc(one(x.hi))} ${esc(x.say)}</p>${x.mean ? `<p class="mean">${esc(x.mean)}</p>` : ''}</blockquote></div>
+    ${x.number ? '' : `<button class="pill price" type="button" data-id="${esc(x.id)}">한국 가격과 비교하기</button>`}
     ${facts(x)}
     ${source(x)}
     <div class="acts">${x.number ? out(search(x.code), '번호로 찾아보기') : `<button class="add" type="button" data-id="${esc(x.id)}">담기</button>${out(search(x.name), '한국 가격 찾기')}`}${x.land ? '<button class="cuts" type="button">자막 세 컷 만들기</button>' : ''}${x.number ? '' : '<button class="send" type="button">친구에게 보내기</button>'}</div>

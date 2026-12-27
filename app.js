@@ -350,6 +350,7 @@ let shown = null;
 function show(x, live) {
   shown = x; seat = null;
   $('talkbody').innerHTML = talk(x, root.href, at);
+  $('dockprice').hidden = !!x.number; $('dockprice').dataset.id = x.id ?? '';
   $('tally').textContent = x.mine && seen.length > 1 ? tallyText() : '';
   pop($('talk'));
   $('talk').scrollTop = 0;
@@ -543,6 +544,7 @@ function drawSeen() {
   $('seentitle').textContent = tallyText();
   $('seenlist').replaceChildren(...seen.slice(0, 5).map(x => el('li', {}, el('button', { type: 'button', textContent: x.name, onclick: () => answer(x.code) }), el('span', { textContent: `${x.from} 브랜드` }))));
   $('mine').hidden = !seen.length && !cart.length;
+  $('nothing').hidden = !$('mine').hidden;
 }
 // 번호 하나를 말하는 물건으로 바꿉니다. 제품을 알면 제품이, 회사만 알면 회사가, 모르면 번호가 대답합니다.
 function whose(code, { things, codes, numbers }) {
@@ -602,6 +604,7 @@ async function loadCart() {
   drawAdds();
   if ($('saved')) {
     $('saved').hidden = $('mine').hidden = false;
+    $('nothing').hidden = true;
     $('savedlist').replaceChildren(...cart.map(p => {
       const now = data.things[p.id], place = r => r ? `한국판 ${r}위` : '한국판에 없음';
       const text = !now?.picks ? '이번 추천에서는 빠졌어요' : !now.compared ? '한국판에 없는 종류' : p.week && p.week !== koWeek && p.rank !== now.rank ? `담을 때 ${place(p.rank)}, 지금 ${place(now.rank)}` : place(now.rank);
@@ -620,6 +623,17 @@ document.addEventListener('click', async e => {
     cart = [...cart, { id, ko: x.name, ja: x.ja, rank: x.rank ?? null, week: koWeek, ...(x.alcohol && { alcohol: 1 }) }];
   }
   saveCart(); drawAdds();
+});
+
+// 대답 바로 아래의 단추. 담고, 가격을 적는 칸까지 바로 엽니다.
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.price');
+  if (!b) return;
+  const id = b.dataset.id, x = (await need(getThings, () => b.click()))?.things[id];
+  if (!x) return;
+  if (!cart.some(p => p.id === id)) { cart = [...cart, { id, ko: x.name, ja: x.ja, rank: x.rank ?? null, week: koWeek, ...(x.alcohol && { alcohol: 1 }) }]; saveCart(); drawAdds(); }
+  await $('open').onclick();
+  $('lines').children[cart.findIndex(p => p.id === id)]?.querySelector('input').focus();
 });
 
 // 매장에서 본 엔화 가격을 원화로 바꾸고, 한국 가격과 면세 한도에 맞춰 봅니다.

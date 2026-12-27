@@ -214,6 +214,7 @@ main > section:not(.hero, .talk) { margin-top: clamp(96px, 13vw, 176px); }
 .who { display: block; margin-bottom: 8px; font-size: clamp(18px, 1.7vw, 22px); font-weight: 600; line-height: 1.4; letter-spacing: -.03em; color: var(--sub); }
 .more { margin-top: 12px; font-size: 19px; font-weight: 600; letter-spacing: -.03em; }
 .script { display: flex; align-items: flex-start; gap: 16px; margin: 26px 0 22px; }
+.price { margin: 0 0 24px; }
 .hear { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #111114; color: #fff; }
 .script p { font-size: 17px; }
 .script .mean, .cast .mean { color: var(--sub); font-size: 16px; }
@@ -369,6 +370,16 @@ footer a, .src a { display: inline-block; padding: 8px 0; }
   .dock .pill { min-width: 220px; }
 }
 @media (max-width: 599px) { .notice:has(button + button) span { flex-basis: 100%; margin-bottom: 2px; } .notice:has(button + button) { width: 100%; padding: 12px 14px 12px 20px; } .notice button + button { margin-left: 2px; } }
+#dockprice { display: none; }
+@media (max-width: 899px) { /* 휴대폰에서는 가격 비교와 다른 바코드를 엄지 자리에 나란히 둡니다 */
+  .price { width: 100%; }
+  #talkbody .price { display: none; }
+  #talk .dock { gap: 10px; padding-inline: 16px; }
+  #talk .dock .pill { flex: 1 1 0; min-width: 0; max-width: 260px; margin: 0; padding: 0 12px; font-size: 17px; }
+  #dockprice:not([hidden]) { display: inline-flex; }
+  #dockprice:not([hidden]) + .pill { background: #ededf0; color: #111114; }
+}
+.again .src { margin-top: 14px; }
 @media (max-width: 340px) { .hero .cta { gap: 8px; padding-inline: 12px; } .hero .cta .pill { padding: 0 8px; font-size: 16px; gap: 7px; } }
 /* 손가락으로 누르기 쉽게, 이름 링크의 누르는 자리를 48px 이상으로 넓힙니다 */
 .cast h2 a { display: inline-block; margin: -10px 0; padding: 10px 0; }
