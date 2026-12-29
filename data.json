@@ -1,9 +1,9 @@
 {
  "week": "2026-11-29",
  "rate": {
-  "date": "2026-12-24",
-  "krw": 8.2416,
-  "usd": 0.0061746
+  "date": "2026-12-28",
+  "krw": 8.2387,
+  "usd": 0.0061511
  },
  "choir": {
   "slug": "toner-pads-ja",
@@ -260,6 +260,181 @@
     "id": "one-days-you",
     "e": "one-day-s-you-ヘルプミーポアティーパッド",
     "n": 1
+   }
+  ]
+ },
+ "fame": {
+  "ja": {
+   "week": "2026-11-29",
+   "questions": 79,
+   "answers": 435
+  },
+  "ko": {
+   "week": "2026-12-27",
+   "questions": 229,
+   "answers": 1374
+  },
+  "list": [
+   {
+    "id": "medicube",
+    "name": "메디큐브",
+    "ja": 6,
+    "ko": 32,
+    "koq": 15
+   },
+   {
+    "id": "torriden",
+    "name": "토리든",
+    "ja": 6,
+    "ko": 74,
+    "koq": 32
+   },
+   {
+    "id": "vt",
+    "name": "VT",
+    "ja": 6,
+    "ko": 9,
+    "koq": 7
+   },
+   {
+    "id": "mediheal",
+    "name": "메디힐",
+    "ja": 4,
+    "ko": 35,
+    "koq": 18
+   },
+   {
+    "id": "cosrx",
+    "name": "코스알엑스",
+    "ja": 2,
+    "ko": 42,
+    "koq": 24
+   },
+   {
+    "id": "skinfood",
+    "name": "스킨푸드",
+    "ja": 2,
+    "ko": 20,
+    "koq": 10
+   },
+   {
+    "id": "rejuran",
+    "name": "리쥬란",
+    "ja": 1,
+    "ko": 2,
+    "koq": 1
+   },
+   {
+    "id": "illiyoon",
+    "name": "일리윤",
+    "ja": 2,
+    "ko": 85,
+    "koq": 29
+   },
+   {
+    "id": "needly",
+    "name": "니들리",
+    "ja": 3,
+    "ko": 0,
+    "koq": 0
+   },
+   {
+    "id": "abib",
+    "name": "아비브",
+    "ja": 1,
+    "ko": 24,
+    "koq": 12
+   },
+   {
+    "id": "biodance",
+    "name": "바이오던스",
+    "ja": 1,
+    "ko": 7,
+    "koq": 6
+   },
+   {
+    "id": "s-nature",
+    "name": "에스네이처",
+    "ja": 1,
+    "ko": 37,
+    "koq": 22
+   },
+   {
+    "id": "numbuzin",
+    "name": "넘버즈인",
+    "ja": 3,
+    "ko": 10,
+    "koq": 9
+   },
+   {
+    "id": "skin1004",
+    "name": "스킨1004",
+    "ja": 2,
+    "ko": 15,
+    "koq": 11
+   },
+   {
+    "id": "anua",
+    "name": "아누아",
+    "ja": 12,
+    "ko": 35,
+    "koq": 20
+   },
+   {
+    "id": "nature-republic",
+    "name": "네이처리퍼블릭",
+    "ja": 0,
+    "ko": 9,
+    "koq": 9
+   },
+   {
+    "id": "ohora",
+    "name": "오호라",
+    "ja": 8,
+    "ko": 10,
+    "koq": 3
+   },
+   {
+    "id": "romand",
+    "name": "롬앤",
+    "ja": 14,
+    "ko": 48,
+    "koq": 16
+   },
+   {
+    "id": "innisfree-super",
+    "name": "이니스프리",
+    "ja": 7,
+    "ko": 67,
+    "koq": 38
+   },
+   {
+    "id": "roundlab",
+    "name": "라운드랩",
+    "ja": 0,
+    "ko": 92,
+    "koq": 37
+   },
+   {
+    "id": "aestura",
+    "name": "에스트라",
+    "ja": 1,
+    "ko": 88,
+    "koq": 31
+   },
+   {
+    "id": "drg",
+    "name": "닥터지",
+    "ja": 2,
+    "ko": 119,
+    "koq": 44
+   },
+   {
+    "id": "tirtir",
+    "name": "티르티르",
+    "ja": 8,
+    "ko": 7,
+    "koq": 5
    }
   ]
  },
@@ -620,6 +795,7 @@
     },
     {
      "ja": "LYSD'OR",
+     "ko": "리스도르",
      "e": "lysd-or",
      "n": 1
     },

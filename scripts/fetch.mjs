@@ -108,6 +108,43 @@ async function sing() {
 }
 const choir = await sing() ?? JSON.parse(readFileSync('data.json', 'utf8')).choir; // 질문이 없어졌으면 지난 합창을 남깁니다
 
+// 이름이 불린 횟수: 한국 화장품 브랜드(brands.json)를 일본 AI와 한국 AI가 얼마나 자주 말하는지, 화장품 질문을 모두 받아 답 원문에서 셉니다.
+// 다 받지 못하면 지난번에 센 것을 그대로 둡니다. 나머지 화면은 새 측정으로 바뀝니다.
+async function heardOf() {
+  const brands = JSON.parse(readFileSync('brands.json', 'utf8')).map(b => ({ ...b, re: new RegExp(b.find, 'i') }));
+  const soft = async path => {
+    await wait(+(process.env.GENRANK_WAIT ?? 2100));
+    const res = await fetch(BASE + path, { headers: { Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(45000) });
+    if (!res.ok) throw new Error(`${res.status} ${path.slice(0, 60)}`);
+    return res.json();
+  };
+  const sides = {};
+  for (const language of ['ja', 'ko']) {
+    const slugs = [];
+    for (let offset = 0; ; offset += 200) {
+      const page = (await soft(`/categories/products-beauty/questions?language=${language}&limit=200&offset=${offset}`)).questions ?? [];
+      slugs.push(...page.map(q => (q.question ?? q).slug));
+      if (page.length < 200) break;
+    }
+    const got = [], weeks = {};
+    for (let i = 0; i < slugs.length; i += 25) for (const r of (await soft(`/questions/results?language=${language}&slugs=${slugs.slice(i, i + 25).join(',')}`)).results) {
+      const ok = r.responses.filter(a => a.status === 'ok');
+      if (!ok.length) continue;
+      weeks[r.week_start] = (weeks[r.week_start] ?? 0) + 1;
+      for (const a of ok) got.push([r.question.slug, `${a.response_text ?? ''}\n${a.entities.map(e => e.name).join('\n')}`, r.week_start]);
+    }
+    // 드물게 다른 주에 잰 질문이 섞여 있어서, 가장 많은 질문을 잰 주의 답만 셉니다.
+    const week = Object.keys(weeks).sort((a, b) => weeks[b] - weeks[a])[0], answers = got.filter(a => a[2] === week);
+    if (!answers.length) throw new Error('빈 결과');
+    const list = brands.map(b => { const hits = answers.filter(([, text]) => b.re.test(text)); return { id: b.id, answers: hits.length, questions: new Set(hits.map(([slug]) => slug)).size }; });
+    sides[language] = { week, questions: weeks[week], answers: answers.length, list };
+    console.log(`이름 세기 ${language}: 질문 ${weeks[week]}개, 답 ${answers.length}개`);
+  }
+  const side = ({ list, ...s }) => s;
+  return { ja: side(sides.ja), ko: side(sides.ko), list: brands.map((b, i) => ({ id: b.id, name: b.name, ja: sides.ja.list[i].answers, ko: sides.ko.list[i].answers, koq: sides.ko.list[i].questions })) };
+}
+const fame = await heardOf().catch(e => { console.warn('이름 세기를 건너뜁니다:', e.message); return JSON.parse(readFileSync('data.json', 'utf8')).fame; });
+
 const unnamed = new Set();
 const topics = questions.map(q => {
   const r = body.results?.find(x => x.question.slug === q.slug);
@@ -151,7 +188,7 @@ try {
   if (r.rates.KRW > 0 && r.rates.USD > 0) rate = { date: r.date, krw: r.rates.KRW, usd: r.rates.USD };
 } catch { console.warn('환율을 못 받아 지난 값을 씁니다.'); }
 
-writeFileSync('data.json', JSON.stringify({ week: body.results[0].week_start, rate, choir, topics }, null, 1) + '\n');
+writeFileSync('data.json', JSON.stringify({ week: body.results[0].week_start, rate, choir, fame, topics }, null, 1) + '\n');
 writeFileSync('status.json', JSON.stringify({ checked: today, ok: true, week: body.results[0].week_start, koWeek: topics.find(t => t.korea)?.korea.week, empty: topics.filter(t => !t.items.length).map(t => t.label) }) + '\n');
 console.log(`질문 ${topics.length}개를 data.json에 저장했습니다.`);
 if (unnamed.size) console.log('names.json에 한국어 이름을 추가하면 좋은 제품:\n' + [...unnamed].join('\n'));

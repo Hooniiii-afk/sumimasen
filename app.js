@@ -1,5 +1,5 @@
 import { ROUND, WIDE, bars, draw, layout, size, spaced, strips, tag, voice } from './label.js';
-import { cues, esc, one, talk } from './talk.js';
+import { cues, esc, one, search, talk } from './talk.js';
 import { scanner } from './scan.js';
 import { CHECK, LOAD, RATE, day } from './states.js';
 
@@ -346,9 +346,10 @@ if (hero) {
 }
 
 // ---- 한 물건이 화면을 다 쓰고 대답하기
-let shown = null;
+let shown = null, deal, redeal; // deal과 redeal은 첫 화면의 가격 비교를 바꿉니다
 function show(x, live) {
   shown = x; seat = null;
+  if (x.id && x.name && !x.number) deal?.(x);
   $('talkbody').innerHTML = talk(x, root.href, at);
   $('dockprice').hidden = !!x.number; $('dockprice').dataset.id = x.id ?? '';
   $('tally').textContent = x.mine && seen.length > 1 ? tallyText() : '';
@@ -367,7 +368,7 @@ $('talkclose').onclick = () => $('talk').close();
 $('talk').addEventListener('close', () => { seat = null; scan.stop(); hush(); });
 $('again').onclick = () => { $('talk').close(); pop($('scan')); scan.start(); };
 document.addEventListener('click', async e => {
-  const t = e.target.closest('.lamp, .hear, .talk .set, .hit, .still, .board button, .cast .pic, .code');
+  const t = e.target.closest('.lamp, .hear, .talk .set, .hit, .still, .board button, .fame button, .cast .pic, .code');
   if (dark && e.timeStamp > dark.since && (!t || !t.closest('.on') || t.matches('.lamp, .set'))) { if (!e.target.closest('a')) hush(); return; } // 불이 꺼졌을 때 아무 데나 누르면 켜집니다
   if (!t || t.matches('.lamp')) return;
   if (t.matches('.code')) return answer(t.dataset.code);
@@ -671,6 +672,7 @@ async function loadRate() {
     rate = { date, krw: rates.KRW, usd: rates.USD }; rateState = 'ok';
   } catch { rateState = 'fail'; }
   drawRate();
+  redeal?.();
   redraw.forEach(f => f()); // 적던 칸은 그대로 두고 결과만 다시 계산합니다
   if ($('cart').open) drawTotal();
 }
@@ -696,6 +698,40 @@ function drawCart() {
 let things = null;
 $('open').onclick = async () => { hush(); things = (await getThings().catch(() => null))?.things; drawCart(); drawRate(); pop($('cart')); };
 $('cartclose').onclick = () => $('cart').close();
+
+// ---- 첫 화면의 가격 비교와 직원 카드. 방금 대답한 물건으로 저절로 바뀝니다.
+if ($('next')) {
+  let p = { id: document.querySelector('[data-pick]').dataset.pick, ko: $('dealname').textContent, ja: $('dealja').textContent };
+  const say = () => {
+    $('dealrate').textContent = Math.round(rate.krw * 1000).toLocaleString('ko-KR');
+    $('dealsay').textContent = p.yen || p.won ? price(p) : '두 가격을 넣으면 사도 될지, 내려놓을지 알려 드려요.';
+  };
+  deal = x => {
+    if (x.id === p.id) return;
+    const old = cart.find(c => c.id === x.id);
+    p = { id: x.id, ko: x.name, ja: x.ja, yen: old?.yen, won: old?.won };
+    $('dealname').textContent = p.ko; $('dealja').textContent = p.ja ?? p.ko;
+    $('dealfind').href = search(p.ko);
+    $('dealyen').value = p.yen || ''; $('dealwon').value = p.won || '';
+    for (const b of all('[data-pick]')) b.setAttribute('aria-pressed', b.dataset.pick === x.id);
+    say();
+  };
+  for (const [id, key, max] of [['dealyen', 'yen', 9999999], ['dealwon', 'won', 99999999]]) $(id).oninput = e => { p[key] = Math.min(max, Math.max(0, Math.floor(+e.target.value || 0))); say(); };
+  for (const b of all('[data-pick]')) { b.disabled = false; b.onclick = async () => { const x = (await need(getThings, () => b.click()))?.things[b.dataset.pick]; if (x) deal(x); }; }
+  $('dealstaff').disabled = $('dealadd').disabled = false;
+  $('dealstaff').onclick = () => staff(p);
+  $('dealadd').onclick = async () => {
+    const x = (await need(getThings, () => $('dealadd').click()))?.things[p.id];
+    if (!x) return;
+    const old = cart.find(c => c.id === p.id), prices = { ...(p.yen && { yen: p.yen }), ...(p.won && { won: p.won }) };
+    if (old) Object.assign(old, prices);
+    else cart = [...cart, { id: x.id, ko: x.name, ja: x.ja, rank: x.rank ?? null, week: koWeek, ...(x.alcohol && { alcohol: 1 }), ...prices }];
+    saveCart(); drawAdds();
+    await $('open').onclick();
+  };
+  redeal = say;
+  say();
+}
 $('cart').addEventListener('close', loadCart);
 // ---- 직원에게 보여주고 들려주기
 function staff(p) {

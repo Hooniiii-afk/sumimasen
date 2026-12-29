@@ -3,12 +3,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { ROUND, barcode, stage, tag } from '../label.js';
-import { SUBS, brand, esc, facts, one, out, punch, talk, verdict } from '../talk.js';
+import { FAME, SUBS, brand, esc, facts, lean, one, out, punch, search, talk, verdict } from '../talk.js';
 import { AGAIN, CHECK, EMPTY } from '../states.js';
 
 const SITE = 'https://hooniiii-afk.github.io/sumimasen/', NAME = '그거 일본 거 아니에요';
 const read = f => JSON.parse(readFileSync(f, 'utf8'));
-const { week, rate, choir, topics } = read('data.json'), status = read('status.json');
+const { week, rate, choir, fame, topics } = read('data.json'), status = read('status.json');
 const origins = read('origins.json'), lines = read('lines.json'), numbers = read('numbers.json');
 const voices = read('voice/index.json'), at = read('img/labels.json');
 const css = readFileSync('style.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '');
@@ -43,6 +43,8 @@ function moved(k) {
 const barcodes = read('barcodes.json');
 const known = (ja, line) => barcodes.find(b => b.code.length === 13 && (ja ? includes(b.find, ja) : line?.find?.some(a => includes(b.find, a))))?.code;
 
+// 두 나라 AI의 화장품 답에 이름이 나온 횟수
+const called = id => { const f = fame?.list.find(f => f.id === id || f.id.split('-')[0] === 'innisfree' && id?.startsWith('innisfree')); return f && { ja: f.ja, ko: f.ko, nja: fame.ja.answers, nko: fame.ko.answers }; };
 // 말하는 물건 하나. 할 말은 lines.json, 고향은 origins.json, 추천과 순위는 data.json에서 옵니다.
 function thing({ ja, line = lineOf(ja), origin = originOf(ja ?? line.find[0]), t, p }) {
   const land = origin?.country ?? line?.land, style = STYLE[land] ?? 'mum';
@@ -51,7 +53,7 @@ function thing({ ja, line = lineOf(ja), origin = originOf(ja ?? line.find[0]), t
   return {
     id, style, land, home: origin?.home, src: origin?.src, lang: LANG[style] ?? 'ko',
     hi: says?.hi ?? '…', say: says?.say ?? '고향을 아직 못 찾았어요.', mean: says?.mean, voice: voices[says?.id] ? says.id : null, bar: known(ja, line),
-    name: p?.ko ?? line?.tag ?? ja, tag: line?.tag ?? p?.ko ?? ja, ja: ja ?? line?.find?.[0], kind: KIND[t?.id ?? line?.shelf] ?? 'box', // 추천에서 빠져도 그림은 남습니다
+    name: p?.ko ?? line?.tag ?? ja, tag: line?.tag ?? p?.ko ?? ja, ja: ja ?? line?.find?.[0], fame: called(line?.id), kind: KIND[t?.id ?? line?.shelf] ?? 'box', // 추천에서 빠져도 그림은 남습니다
     ...(t && { shelf: { id: t.id, label: t.label }, n: p.n, of: t.total, picks: `${t.total}곳 중 ${p.n}곳이 추천했어요`, jaUrl: jaPage(t.slug), e: p.e, week: short(week), hush: hush(land, p.n, p.told), alcohol: t.alcohol, compared: !!t.korea,
       ...(t.korea && { koUrl: koPage(p.korea?.key ?? t.korea.key), koWeek: short(t.korea.week), rank: p.korea?.rank ?? null }),
       ...(p.korea && { kr: `${p.korea.in ? p.korea.in + ' ' : ''}${p.korea.rank}위${p.korea.near ? '에 같은 브랜드가 있어요' : '예요'}`, moved: moved(p.korea) }) }),
@@ -158,7 +160,50 @@ const ais = [...new Set((choir?.list ?? []).map(a => aiName(a.ai)))], tellers = 
 const REEL = ['medicube', 'cezanne', 'godiva', 'ohora', 'glenfiddich', 'tough-gummy', 'cigare'];
 // 화면 맨 위에 떠서 나오는 안내. 다시 받기 단추는 app.js가 붙입니다.
 const toast = '<p class="notice" id="notice" role="status" hidden></p>';
-const noscript = '<noscript><p class="box wrap">자바스크립트를 켜면 불이 꺼지고 물건이 소리 내어 대답해요. 꺼져 있어도 할 말은 글로 읽을 수 있어요.</p><style>.scanopen,.ask,.add,.cuts,.send,.hear,.price,.lamp{display:none!important}</style></noscript>';
+const noscript = '<noscript><p class="box wrap">자바스크립트를 켜면 불이 꺼지고 물건이 소리 내어 대답해요. 꺼져 있어도 할 말은 글로 읽을 수 있어요.</p><style>.scanopen,.ask,.add,.cuts,.send,.hear,.price,.lamp,.picks,.deal .fields,.deal button,.card button{display:none!important}</style></noscript>';
+
+// 대답을 들은 다음: 가격을 비교해 정하고, 살 것은 직원에게 보여 줍니다. 첫 화면에서 바로 됩니다.
+const won = n => Math.round(n).toLocaleString('ko-KR');
+function nextStep() {
+  const list = [...CAST].reverse().map(c => c.x), x = list[0];
+  return `<section class="next wrap" id="next">
+    <h2>대답을 들었으면,<br>여기서 살지 정하세요</h2>
+    <div class="picks" role="group" aria-label="가격을 비교할 물건">${list.map((x, i) => `<button type="button" data-pick="${x.id}" aria-pressed="${!i}" disabled>${esc(x.tag)}</button>`).join('')}</div>
+    <div class="deal">
+      <h3><small>가격 비교</small><span id="dealname">${esc(x.name)}</span></h3>
+      <div class="fields"><label>일본 가격(엔)<input id="dealyen" type="number" inputmode="numeric" min="0" max="9999999" placeholder="매장에서 본 가격"></label><label>한국 가격(원)<input id="dealwon" type="number" inputmode="numeric" min="0" max="99999999" placeholder="한국에서 파는 가격"></label></div>
+      <p class="verdict" id="dealsay" role="status">두 가격을 넣으면 사도 될지, 내려놓을지 알려 드려요.</p>
+      <p class="hint">1,000엔은 약 <span id="dealrate">${won(rate.krw * 1000)}</span>원이에요. 여러 개를 담으면 면세 한도까지 계산해요.</p>
+      <div class="acts"><button class="pill" type="button" id="dealadd" disabled>담고 면세 한도 보기</button><a id="dealfind" href="${esc(search(x.name))}" target="_blank" rel="noopener">한국 가격 찾기</a></div>
+    </div>
+    <div class="card">
+      <h3><small>사기로 했다면 직원에게 이 카드를</small></h3>
+      <p class="ask1" lang="ja">すみません、この商品はありますか？</p>
+      <p class="want" lang="ja" id="dealja">${esc(x.ja)}</p>
+      <p class="hint">“실례합니다, 이 상품 있나요?”라는 뜻이에요.</p>
+      <div class="acts"><button type="button" id="dealstaff" disabled>크게 보여주고 일본어로 들려주기</button></div>
+    </div>
+  </section>`;
+}
+// 한국 AI와 일본 AI가 부르는 이름이 얼마나 다른지. 답의 수에 견준 비율이 가장 많이 벌어진 브랜드를 셋씩 고릅니다.
+function fameMain() {
+  if (!fame) return '';
+  const list = fame.list.map(f => ({ ...f, x: things.get(f.id), r: lean({ ...f, nja: fame.ja.answers, nko: fame.ko.answers }) })).filter(f => f.x && f.ja + f.ko > 2).sort((a, b) => a.r - b.r);
+  const home = list.filter(f => f.r < .67).slice(0, 3), away = list.filter(f => f.r > 1.5 && f.ja > f.ko).slice(-3).reverse(), star = home[0];
+  if (!star || !away.length) return '';
+  const rows = l => `<ul>${l.map(f => `
+        <li><button type="button" data-id="${f.x.id}"><b>${esc(f.name)}</b><span>“${esc(f.x.say)}”</span></button><p>한국 <b>${f.ko}</b><i>일본 <b>${f.ja}</b></i></p></li>`).join('')}
+      </ul>`;
+  return `<section class="fame wrap" id="fame">
+    <h2>한국 AI가 ${star.ko}번 말한 ${esc(star.name)},<br>일본 AI는 ${star.ja ? `${star.ja}번뿐이에요` : '한 번도 말하지 않아요'}</h2>
+    <p class="lead">똑같이 한국 화장품인데 두 나라 AI가 부르는 이름이 달라요. 일본 매장에 많이 보인다고 한국에서도 유명한 것은 아니고, 안 보인다고 별로인 것도 아니에요. 이름을 누르면 직접 말해요.</p>
+    <div class="sides">
+      <div><h3>한국에서만 바쁜 이름</h3>${rows(home)}<p class="todo">일본에서 찾지 말고 한국에서 사세요.</p></div>
+      <div><h3>일본에서 더 바쁜 이름</h3>${rows(away)}<p class="todo">한국 후기와 가격부터 보고 사세요.</p></div>
+    </div>
+    <p class="src">화장품을 물은 답에 이름이 나온 횟수예요. 출처: ${out(FAME.ko, 'GenRank.com 한국판')} 질문 ${fame.ko.questions}개, 답 ${won(fame.ko.answers)}개(${short(fame.ko.week)} 주), ${out(FAME.ja, 'GenRank.com 일본판')} 질문 ${fame.ja.questions}개, 답 ${won(fame.ja.answers)}개(${short(fame.ja.week)} 주). 답의 수가 달라서 비율로 순서를 정했어요.</p>
+  </section>`;
+}
 
 function homeMain() {
   const moves = movers();
@@ -166,7 +211,7 @@ function homeMain() {
   return `<section class="hero scene" id="hero" data-tour="${CAST.map(c => c.x.id).join(' ')}">
     <div class="pitch">
       <h1>바코드를 비추면<br>물건이 고향 말로 <br class="m">대답해요</h1>
-      <p class="lead">일본 매장에서 계산하기 전에 물어보세요. 지금은 아래 물건을 눌러도 바로 대답해요.</p>
+      <p class="lead">무엇을 살지 골라 주는 웹이 아니에요. 이미 손에 든 물건에게 “너, 일본 거야?”라고 물어요. 아래 물건을 누르면 바로 대답해요.</p>
     </div>
     <div class="cta"><button class="pill scanopen" type="button" disabled>${scan}바코드 비추기</button><button class="pill soft ask" type="button" disabled>너희, 일본 거야?</button></div>
     <div class="set">${stage('shelf', CAST.map(({ seat, x }) => tag(x, at.shelf[seat], ROUND[seat], seat === 'jar')).join('')).replace(/<\/div>$/, `<div class="hits">${hits}</div></div>`)}</div>
@@ -178,6 +223,8 @@ function homeMain() {
     <p class="src">일본 AI가 실제로 권한 물건들이에요. 출처: GenRank.com ${CAST.filter(c => c.x.picks).sort((a, b) => at.shelf[a.seat][8] - at.shelf[b.seat][8]).map(({ x }) => out(x.e ? brand(x.e) : x.jaUrl, esc(x.tag))).join(', ')} (${short(week)} 주)</p>
     ${state}
   </div>
+
+  ${nextStep()}
 
   <section class="again wrap" id="nothing">
     <h2>물어볼 때마다 여기에 쌓여요</h2>
@@ -199,6 +246,8 @@ function homeMain() {
     <p class="src">일본 AI가 토너패드로 권한 브랜드를 빠짐없이 모았어요. 출처: ${out(jaPage(choir.slug), 'GenRank.com 일본판')}, ${rounds} 주 측정</p>
     ${SUBS}
   </section>
+
+  ${fameMain()}
 
   <section class="why wrap">
     <h2>일본 AI는<br>고향을 말해 주지 않아요</h2>

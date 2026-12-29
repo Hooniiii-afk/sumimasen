@@ -44,6 +44,13 @@ export function verdict(x) {
   if (x.land.includes('일본')) return ['반만 일본 거예요', '한국 가격부터 보세요.'];
   return ['일본 거 아니에요', '한국 가격과 비교해 보고 사세요.'];
 }
+// 한국 브랜드 이름이 두 나라 AI의 화장품 답에 얼마나 자주 나오는지 견줍니다. 답의 수가 달라서 비율로 비교합니다.
+export const FAME = { ko: 'https://www.genrank.com/ko-kr/c/products-beauty', ja: 'https://www.genrank.com/ja-jp/c/products-beauty' };
+export const lean = f => ((f.ja + .5) / f.nja) / ((f.ko + .5) / f.nko); // 1보다 크면 일본에서 더 자주 불립니다
+export function famous(f) {
+  const r = lean(f);
+  return r > 1.5 ? '일본에서 더 자주 불리는 이름이에요. 한국 후기도 찾아보세요.' : r < .67 ? '한국에서 더 자주 불리는 이름이에요. 한국에서 사도 돼요.' : '두 나라에서 비슷하게 불리는 이름이에요.';
+}
 export function facts(x) {
   const rows = [], row = (name, body) => rows.push(`<div><dt>${name}</dt><dd>${body}</dd></div>`);
   if (x.code) row('바코드', esc(x.code));
@@ -51,6 +58,7 @@ export function facts(x) {
   if (x.picks) row('일본 AI', `${out(x.jaUrl, esc(x.picks))}${x.hush ? `<small>${esc(x.hush)}</small>` : ''}`);
   if (x.kr) row('한국판', `${out(x.koUrl, esc(x.kr))}${x.moved ? `<small>${esc(x.moved)}</small>` : ''}`);
   else if (x.compared) row('한국판', out(x.koUrl, '순위에 없어요'));
+  if (x.fame) row('두 나라 AI', `${out(FAME.ko, `한국 답 ${x.fame.nko.toLocaleString('ko-KR')}개 중 ${x.fame.ko}개`)}, ${out(FAME.ja, `일본 답 ${x.fame.nja.toLocaleString('ko-KR')}개 중 ${x.fame.ja}개`)}<small>${esc(famous(x.fame))}</small>`);
   return `<dl class="facts">${rows.join('')}</dl>`;
 }
 // 숫자가 나온 GenRank.com 페이지와 측정 주
