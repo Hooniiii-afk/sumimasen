@@ -1,7 +1,8 @@
 """물건들의 목소리(voice/*.mp3)와 입 모양(voice/index.json)을 만듭니다. lines.json이나 numbers.json의 말을 바꿨을 때만 실행하세요.
 준비: pip install supertonic soundfile imageio-ffmpeg  (합성 음성 Supertonic 3, 처음 한 번 약 400MB를 받습니다)
 실행: python scripts/voice.py            말마다 목소리를 만듭니다. 바뀌지 않은 말은 다시 만들지 않습니다.
-      python scripts/voice.py join       합창과 voice/index.json을 만듭니다."""
+      python scripts/voice.py join       합창과 voice/index.json을 만듭니다.
+      python scripts/voice.py news       이번 측정의 숫자로 하는 말(voice/n/*.mp3, voice/news.json)을 만듭니다. 매주 자동으로 실행됩니다."""
 import hashlib, json, os, subprocess, sys
 import numpy as np
 
@@ -41,11 +42,15 @@ def level(w):
     return np.tanh(w * 1.1) * 0.92
 
 
-def make():
+def load():
     from supertonic import TTS
-    part, of = (int(n) for n in os.environ.get('PART', '0/1').split('/'))
     kw = {'model_dir': os.environ['VOICE_MODEL'], 'auto_download': False} if 'VOICE_MODEL' in os.environ else {}
-    tts = TTS(**kw, intra_op_num_threads=4, inter_op_num_threads=1)
+    return TTS(**kw, intra_op_num_threads=4, inter_op_num_threads=1)
+
+
+def make():
+    part, of = (int(n) for n in os.environ.get('PART', '0/1').split('/'))
+    tts = load()
     os.makedirs(CACHE, exist_ok=True)
     todo = [x for x in lines if not os.path.exists(f'{CACHE}/{x["id"]}-{key(x)}.npz')]
     for x in todo[part::of]:
@@ -119,4 +124,37 @@ def join():
     print(len(index), '개', round(sum(os.path.getsize('voice/' + f) for f in os.listdir('voice')) / 1e6, 2), 'MB', '합창', index['choir']['d'], '초')
 
 
-join() if 'join' in sys.argv else make()
+def news():
+    """things.json에 적힌, 이번 측정의 숫자로 하는 말을 읽습니다. 말이 그대로면 지난번 목소리를 씁니다."""
+    path, tts = 'voice/news.json', None
+    old = read(path) if os.path.exists(path) else {}
+    by, out = {x['id']: x for x in lines}, {}
+    os.makedirs('voice/n', exist_ok=True)
+    save = lambda: json.dump(out, open(path, 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, separators=(',', ':'))
+    todo = list(read('things.json')['things'].items())
+    same = lambda x: old.get(x[0], {}).get('say') == (x[1].get('news') or {}).get('say')
+    for i, x in sorted(todo, key=lambda x: not same(x)):  # 그대로인 말을 먼저 적습니다
+        w, who = x.get('news'), by.get(x.get('voice'))
+        if not w or not who: continue
+        f = f'n/{i}-' + hashlib.sha1(json.dumps([w['t'], x['lang'], who['v'], who.get('s', 1), who.get('p', 1)], ensure_ascii=False).encode()).hexdigest()[:8]
+        if old.get(i, {}).get('f') == f and os.path.exists(f'voice/{f}.mp3'):
+            out[i] = {**old[i], 'say': w['say']}
+            continue
+        tts = tts or load()
+        p = who.get('p', 1)
+        a, _ = tts.synthesize(w['t'], voice_style=tts.get_voice_style(voice_name=who['v']), lang=x['lang'], total_steps=8, speed=1.02 * who.get('s', 1) / p)
+        a = np.asarray(a, dtype=np.float64).reshape(-1)
+        if p != 1: a = np.interp(np.arange(0, a.size - 1, p), np.arange(a.size), a)
+        a = level(trim(a))
+        mp3(a, f'voice/{f}.mp3')
+        out[i] = {'f': f, 'say': w['say'], 'd': round(a.size / SR, 2), 'm': mouth(a)}
+        save()  # 시간이 모자라 도중에 멈춰도 만든 데까지는 씁니다
+        print(i, out[i]['d'], w['t'], flush=True)
+    save()
+    keep = {v['f'][2:] + '.mp3' for v in out.values()}
+    for f in os.listdir('voice/n'):
+        if f.endswith('.mp3') and f not in keep: os.remove(f'voice/n/{f}')  # 지난 숫자로 한 말
+    print(len(out), '개')
+
+
+join() if 'join' in sys.argv else news() if 'news' in sys.argv else make()

@@ -9,7 +9,7 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
       - name: GenRank에서 받아 화면 다시 만들기
@@ -23,13 +23,22 @@ jobs:
             exit 1
           fi
           node scripts/fetch.mjs
+      - name: 바뀐 숫자를 물건의 목소리로 읽기
+        if: steps.get.outcome == 'success'
+        continue-on-error: true # 목소리를 못 만들어도 새 숫자는 올립니다. 그때는 자막과 파형만 나옵니다
+        timeout-minutes: 22
+        run: |
+          if git diff --quiet -- things.json; then echo "말이 그대로입니다."; exit 0; fi
+          python3 -m venv "$RUNNER_TEMP/voice"
+          "$RUNNER_TEMP/voice/bin/pip" install -q supertonic==1.3.1 soundfile imageio-ffmpeg
+          "$RUNNER_TEMP/voice/bin/python" scripts/voice.py news
       - name: 바뀌었으면 올리고 공개 주소에 반영하기
         env:
           GH_TOKEN: ${{ github.token }}
           GOT: ${{ steps.get.outcome }}
         run: |
           git add status.json
-          if [ "$GOT" = success ]; then git add data.json things.json index.html q p sitemap.xml; fi
+          if [ "$GOT" = success ]; then git add data.json things.json index.html q p sitemap.xml voice/news.json voice/n; fi
           if git diff --cached --quiet; then
             echo "바뀐 것이 없습니다."
             exit 0

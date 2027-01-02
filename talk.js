@@ -34,6 +34,13 @@ export function cues(x, v) {
   return [[0, one(x.hi), hello ?? ''], ...said.map((s, i) => { if (i) at = quiet(v, from + (to - from) * sum / all, at + .5); sum += len[i]; return [at, s, ko[i] ?? '']; })];
 }
 
+// 이번 측정의 숫자로 하는 말의 자막. from은 앞말이 끝난 때입니다.
+export function newsCues(w, v, from = 0) {
+  const said = parts(w.say), ko = parts(w.mean), all = said.reduce((a, s) => a + s.length + 4, 0), to = v?.d ?? w.say.length * .09;
+  let sum = 0, at = 0;
+  return said.map((s, i) => { if (i) at = quiet(v, to * sum / all, at + .5); sum += s.length + 4; return [from + at, s, ko[i] ?? '']; });
+}
+
 // ---- 여기서 살지, 한국 가격부터 볼지 [한마디, 덧붙이는 말]로 적습니다.
 export function verdict(x) {
   const pack = '포장의 ‘원산지(<span lang="ja">原産国</span>)’를 보세요.';
@@ -78,7 +85,7 @@ export function talk(x, root, at, h = 'h2') {
   <div class="tell">
     <${h}><span class="who">${esc(x.name ?? `번호 ${x.code}`)}</span> ${short}</${h}>
     <p class="more">${more}</p>
-    <div class="script"><button class="hear" type="button" aria-label="${x.voice ? '다시 듣기' : '말 걸기'}">${play}</button><blockquote><p lang="${esc(x.lang)}" dir="auto">${esc(one(x.hi))} ${esc(x.say)}</p>${x.mean ? `<p class="mean">${esc(x.mean)}</p>` : ''}</blockquote></div>
+    <div class="script"><button class="hear" type="button" aria-label="${x.voice ? '다시 듣기' : '말 걸기'}">${play}</button><blockquote><p lang="${esc(x.lang)}" dir="auto">${esc(one(x.hi))} ${esc(x.say)}</p>${x.mean ? `<p class="mean">${esc(x.mean)}</p>` : ''}${x.news ? `<p class="news" lang="${esc(x.lang)}">${esc(x.news.say)}</p>${x.news.mean ? `<p class="mean">${esc(x.news.mean)}</p>` : ''}<p class="from">${x.fame?.ja + x.fame?.ko ? `${out(FAME.ko, 'GenRank.com 한국판')}과 ${out(FAME.ja, '일본판')}` : out(x.jaUrl, 'GenRank.com의 답')}에서 센 숫자로 말해요. 새로 재면 말도 바뀌어요.</p>` : ''}</blockquote></div>
     ${x.number ? '' : `<button class="pill price" type="button" data-id="${esc(x.id)}">한국 가격과 비교하기</button>`}
     ${facts(x)}
     ${source(x)}

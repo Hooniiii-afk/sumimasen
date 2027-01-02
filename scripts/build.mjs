@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { ROUND, barcode, stage, tag } from '../label.js';
 import { FAME, SUBS, brand, esc, facts, lean, one, out, punch, search, talk, verdict } from '../talk.js';
+import { news } from '../news.js';
 import { AGAIN, CHECK, EMPTY } from '../states.js';
 
 const SITE = 'https://hooniiii-afk.github.io/sumimasen/', NAME = '그거 일본 거 아니에요';
@@ -50,7 +51,7 @@ function thing({ ja, line = lineOf(ja), origin = originOf(ja ?? line.find[0]), t
   const land = origin?.country ?? line?.land, style = STYLE[land] ?? 'mum';
   const says = line ?? lines.find(l => l.any && l.land === land);
   const id = line?.id ?? 'x' + createHash('sha1').update(ja).digest('hex').slice(0, 7);
-  return {
+  const x = {
     id, style, land, home: origin?.home, src: origin?.src, lang: LANG[style] ?? 'ko',
     hi: says?.hi ?? '…', say: says?.say ?? '고향을 아직 못 찾았어요.', mean: says?.mean, voice: voices[says?.id] ? says.id : null, bar: known(ja, line),
     name: p?.ko ?? line?.tag ?? ja, tag: line?.tag ?? p?.ko ?? ja, ja: ja ?? line?.find?.[0], fame: called(line?.id), kind: KIND[t?.id ?? line?.shelf] ?? 'box', // 추천에서 빠져도 그림은 남습니다
@@ -58,6 +59,8 @@ function thing({ ja, line = lineOf(ja), origin = originOf(ja ?? line.find[0]), t
       ...(t.korea && { koUrl: koPage(p.korea?.key ?? t.korea.key), koWeek: short(t.korea.week), rank: p.korea?.rank ?? null }),
       ...(p.korea && { kr: `${p.korea.in ? p.korea.in + ' ' : ''}${p.korea.rank}위${p.korea.near ? '에 같은 브랜드가 있어요' : '예요'}`, moved: moved(p.korea) }) }),
   };
+  x.news = news({ ...x, near: p?.korea?.near }) ?? undefined; // 이번 측정의 숫자로 하는 말
+  return x;
 }
 const things = new Map();
 for (const t of topics) for (const p of t.items) {
@@ -211,7 +214,7 @@ function homeMain() {
   return `<section class="hero scene" id="hero" data-tour="${CAST.map(c => c.x.id).join(' ')}">
     <div class="pitch">
       <h1>바코드를 비추면<br>물건이 고향 말로 <br class="m">대답해요</h1>
-      <p class="lead">무엇을 살지 골라 주는 웹이 아니에요. 이미 손에 든 물건에게 “너, 일본 거야?”라고 물어요. 아래 물건을 누르면 바로 대답해요.</p>
+      <p class="lead">이미 손에 든 물건에게 “너, 일본 거야?”라고 물어요. 고향을 밝히고, AI가 자기를 몇 번 말했는지도 털어놔요. 아래 물건을 누르면 바로 대답해요.</p>
     </div>
     <div class="cta"><button class="pill scanopen" type="button" disabled>${scan}바코드 비추기</button><button class="pill soft ask" type="button" disabled>너희, 일본 거야?</button></div>
     <div class="set">${stage('shelf', CAST.map(({ seat, x }) => tag(x, at.shelf[seat], ROUND[seat], seat === 'jar')).join('')).replace(/<\/div>$/, `<div class="hits">${hits}</div></div>`)}</div>
@@ -223,8 +226,6 @@ function homeMain() {
     <p class="src">일본 AI가 실제로 권한 물건들이에요. 출처: GenRank.com ${CAST.filter(c => c.x.picks).sort((a, b) => at.shelf[a.seat][8] - at.shelf[b.seat][8]).map(({ x }) => out(x.e ? brand(x.e) : x.jaUrl, esc(x.tag))).join(', ')} (${short(week)} 주)</p>
     ${state}
   </div>
-
-  ${nextStep()}
 
   <section class="again wrap" id="nothing">
     <h2>물어볼 때마다 여기에 쌓여요</h2>
@@ -248,6 +249,8 @@ function homeMain() {
   </section>
 
   ${fameMain()}
+
+  ${nextStep()}
 
   <section class="why wrap">
     <h2>일본 AI는<br>고향을 말해 주지 않아요</h2>

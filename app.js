@@ -1,5 +1,5 @@
 import { ROUND, WIDE, bars, draw, layout, size, spaced, strips, tag, voice } from './label.js';
-import { cues, esc, one, search, talk } from './talk.js';
+import { cues, esc, newsCues, one, search, talk } from './talk.js';
 import { scanner } from './scan.js';
 import { CHECK, LOAD, RATE, day } from './states.js';
 
@@ -169,11 +169,15 @@ function hush() {
   settle();
 }
 
+// 이번 측정의 숫자로 하는 말은 따로 녹음해 둡니다. 숫자가 바뀌었는데 목소리가 아직 없으면 자막과 파형만 나옵니다.
+const getNews = once('voice/news.json');
+const newsOf = async x => { if (!x.news) return null; const v = (await getNews().catch(() => null))?.[x.id]; return v?.say === x.news.say ? v : null; };
+
 // ---- 물건 하나가 말합니다. 문장이 바뀔 때마다 cue를 부릅니다. short이면 인사만 하고, 끝까지 말했으면 true
 async function speak(x, lines, { live, short, cue }) {
   const v = x.voice && (await getVoices().catch(() => null))?.[x.voice];
   if (!live()) return false;
-  const list = cues(x, v || null), quiet = !v && !x.land; // 고향을 모르는 물건은 소리를 내지 않습니다
+  const more = !short && x.news, list = cues(x, v || null), total = list.length + (more ? newsCues(x.news).length : 0), quiet = !v && !x.land; // 고향을 모르는 물건은 소리를 내지 않습니다
   if (short) list.length = 1;
   let spoken = '';
   if (!v && !quiet && sound && window.speechSynthesis) { // 저희가 만들지 못한 나라 말은 기기에 있는 목소리로 읽습니다
@@ -185,10 +189,26 @@ async function speak(x, lines, { live, short, cue }) {
   for (let t = 0; live() && (spoken === 'on' ? t < 14 : t < end); await frame()) {
     t = time();
     const i = list.findLastIndex(c => c[0] <= t + .04);
-    if (i > now) cue(list[now = i], i, list.length);
+    if (i > now) cue(list[now = i], i, total);
     for (const e of lines) wave(e, v ? s => loud(v, s) : quiet ? () => 0 : murmur, t, Math.max(0, 1 - t / .16));
   }
   if (short && v && live()) audio.pause(); // 인사만 할 때는 다음 말이 나오기 전에 멈춥니다
+  if (more && live()) { // 이어서 이번 측정의 숫자를 말합니다
+    const w = await newsOf(x), was = blocked;
+    if (!live()) return false;
+    settle();
+    await wait(180);
+    if (!live()) return false;
+    const clock = await play(w?.f ?? null), lines2 = newsCues(x.news, w), stop = w?.d ?? x.news.say.length * .09 + .6;
+    blocked ||= was || (!w && sound && 'net');
+    let k = -1;
+    for (let t = 0; live() && t < stop; await frame()) {
+      t = clock();
+      const i = lines2.findLastIndex(c => c[0] <= t + .04);
+      if (i > k) cue(lines2[k = i], list.length + i, total);
+      for (const e of lines) wave(e, w ? s => loud(w, s) : murmur, t, Math.max(0, 1 - t / .16));
+    }
+  }
   if (live()) settle();
   return live();
 }
@@ -199,6 +219,7 @@ const fetchClips = names => { if (sound) for (const n of names) if (n) clip(n).c
 async function act(scene, x) {
   const live = begin(), kind = x.kind ?? 'box', cam = scene.querySelector('.live');
   fetchClips([x.voice]);
+  newsOf(x).then(w => w && fetchClips([w.f]));
   if (!await lightsOff(scene, live, kind)) return;
   const [far, near, label] = cam ? [] : shots(at[kind]);
   if (cam) zoom(false, 700); else shoot(far, 800);
@@ -555,8 +576,8 @@ function whose(code, { things, codes, numbers }) {
   if (hit) {
     const like = things[hit.id], name = `${hit.maker} 제품`;
     if (hit.mixed || !like?.land) return { ...link, id: hit.id, kind: like?.kind, lang: 'ko', hi: '…', name, ja: hit.maker, say: `${hit.maker}는 외국 술도 일본에 들여와요. 병에 적힌 원산지를 보세요.` };
-    const { id, kind, style, land, home, src, lang, hi, say, mean, voice } = like;
-    return { ...link, id, kind, style, land, home, src, lang, hi, say, mean, voice, name, ja: hit.maker };
+    const { id, kind, style, land, home, src, lang, hi, say, mean, voice, fame } = like, news = fame && like.news; // 몇 곳이 권했는지는 그 제품만의 숫자라서 옮기지 않습니다
+    return { ...link, id, kind, style, land, home, src, lang, hi, say, mean, voice, fame, news, name, ja: hit.maker };
   }
   // 가게 안에서만 쓰는 번호와 책 번호는 나라와 관계가 없습니다.
   const own = full.length === 13 && (head >= 20 && head <= 29 || head >= 40 && head <= 49 || head >= 200 && head <= 299), book = head >= 977 && head <= 979;
@@ -749,11 +770,11 @@ if ($('keep') && 'serviceWorker' in navigator && 'caches' in window) {
   $('keep').disabled = false;
   $('keep').onclick = async () => {
     $('keep').disabled = true;
-    const list = ['./', 'app.js', 'scan.js', 'talk.js', 'label.js', 'states.js', 'icon.svg', 'things.json', 'voice/index.json', 'vendor/barcode-detector.js', 'vendor/zxing_reader.wasm', ...all('.shelves a:first-child').map(a => a.getAttribute('href'))];
+    const list = ['./', 'app.js', 'scan.js', 'talk.js', 'label.js', 'states.js', 'icon.svg', 'things.json', 'voice/index.json', 'voice/news.json', 'vendor/barcode-detector.js', 'vendor/zxing_reader.wasm', ...all('.shelves a:first-child').map(a => a.getAttribute('href'))];
     let got = 0;
     try {
-      const [v, data] = await Promise.all([getVoices(), getThings()]);
-      list.push(...Object.keys(v).map(id => `voice/${id}.mp3`), ...Object.keys(data.at).flatMap(k => [`img/${k}.webp`, `img/${k}-n.webp`]), 'voice/staff.mp3');
+      const [v, data, said] = await Promise.all([getVoices(), getThings(), getNews()]);
+      list.push(...Object.keys(v).map(id => `voice/${id}.mp3`), ...Object.values(said).map(w => `voice/${w.f}.mp3`), ...Object.keys(data.at).flatMap(k => [`img/${k}.webp`, `img/${k}-n.webp`]), 'voice/staff.mp3');
       const box = await caches.open('sumimasen');
       const jobs = [...list], work = async () => { for (let u; u = jobs.shift(); ) { await box.add(new Request(new URL(u, root), { cache: 'reload' })); $('keepsay').textContent = `${list.length}개 중 ${++got}개를 받았어요.`; } };
       await Promise.all(Array.from({ length: 6 }, work));

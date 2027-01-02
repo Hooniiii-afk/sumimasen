@@ -253,6 +253,8 @@ main > section:not(.hero, .talk) { margin-top: clamp(96px, 13vw, 176px); }
 .price { margin: 0 0 24px; }
 .hear { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #111114; color: #fff; }
 .script p { font-size: 17px; }
+.script .news { margin-top: 10px; font-weight: 700; }
+.script .from { margin-top: 6px; font-size: 14px; color: var(--sub); }
 .script .mean, .cast .mean { color: var(--sub); font-size: 16px; }
 .facts div { display: grid; grid-template-columns: 76px minmax(0, 1fr); padding: 12px 0; border-top: 1px solid var(--line); }
 .facts dt { color: var(--sub); }
